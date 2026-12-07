@@ -32,3 +32,11 @@ has fewer than 100 test persons in either year are excluded from H3 for that tas
 
 Each hypothesis is reported as supported or not; none of them stops the project, because E0 already passed. A failure
 of H2 would mean E0 does not replicate at national scale and would be reported as such before going further.
+
+## Notes fixed before the full E1 grid
+
+- ACSTravelTime uses PUMA and POWPUMA; from the 2022 files these are 2020-based PUMA codes, so the same code can mean a
+  different area. H1 and H3 use Delta(2021) only, which is not affected; 2022-2023 values of ACSTravelTime are
+  reported with this caveat.
+- JWTR is read from JWTRNS (same codes); DC is downloaded directly from the Census site because folktables rejects it.
+- H3 excludes a state if any seed has fewer than 100 test persons in D1 or D3 in 2019 or 2021.
