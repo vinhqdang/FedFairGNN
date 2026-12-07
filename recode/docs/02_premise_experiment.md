@@ -49,3 +49,13 @@ Primary model hgb. The premise holds if, on at least 2 of the 3 tasks, both:
 Reported for lr and for the Black definitions as well, but only hgb with D1 vs D3 decides. As a sanity check, the
 share of D1 among Hispanic respondents must fall sharply from 2019 to 2021 (as in Starr and Pao); if it does not, the
 data pipeline is wrong and no conclusion is drawn.
+
+## Clarifications fixed before the full grid (after implementation and one smoke run)
+
+- ANC (ancestry) and POBP (place of birth) stay as inputs, as in the folktables tasks: they are not race or Hispanic
+  origin codes, and deployed models built on folktables use them. ST stays an input for ACSPublicCoverage.
+- ACSEmployment uses the folktables 0.0.12 definition as installed (no age filter).
+- Models are unweighted (PWGTP not used); missing values are filled with -1, as in folktables.
+- Sanity check: the share of D1 among Hispanic respondents must fall by at least 25% (relative) from 2019 to 2021;
+  otherwise the summary prints PREMISE NOT ASSESSED.
+- The 2023 person files name the state column STATE; it is renamed ST.
