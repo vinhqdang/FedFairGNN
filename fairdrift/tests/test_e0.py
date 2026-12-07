@@ -190,3 +190,11 @@ def test_stale_or_partial_result_is_not_current(tmp_path):
     path.write_text(json.dumps({"config": cfg}))
     assert not result_is_current(path, "gcn", "fed", 0)
     assert result_is_current(path, "gcn", "fed", 0, rounds=2)
+
+
+def test_race_safeguard():
+    from src.summarize import race_safeguard
+    assert race_safeguard({"ok": True, "years": [2017]}, {"ok": False, "years": []})
+    assert not race_safeguard({"ok": True, "years": [2021, 2023]}, {"ok": False, "years": []})
+    assert race_safeguard({"ok": True, "years": [2022]}, {"ok": True, "years": [2016]})
+    assert not race_safeguard({"ok": False, "years": []}, {"ok": True, "years": [2016]})

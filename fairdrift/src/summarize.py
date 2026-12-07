@@ -66,6 +66,18 @@ def cond2b(sd_fed, sd_cen):
             "std_cen": std_cen, "ratio": ratio}
 
 
+RECODED_YEARS = (2021, 2022, 2023)
+
+
+def race_safeguard(race_cond1, sex_cond1):
+    """Race drift seen only after the 2020 race recoding counts only if sex also drifts."""
+    if not race_cond1["ok"]:
+        return False
+    if any(y not in RECODED_YEARS for y in race_cond1["years"]):
+        return True
+    return bool(sex_cond1["ok"])
+
+
 def decision(d_fed, d_cen, sd_fed_late, sd_cen_late, years=DRIFT_YEARS):
     c1 = cond1(d_fed, years)
     c2a = cond2a(d_fed, d_cen)
@@ -158,7 +170,16 @@ def report(results_dir):
                      f"rule satisfied={dec['holds']}")
     lines.append("")
     if PRIMARY in verdicts:
-        holds = verdicts[PRIMARY]["holds"]
+        dec = verdicts[PRIMARY]
+        holds = dec["holds"]
+        sex_dec = verdicts.get(("gcn", "sex"))
+        if holds and dec["cond1"]["ok"]:
+            if sex_dec is None:
+                safe = all(y not in RECODED_YEARS for y in dec["cond1"]["years"])
+            else:
+                safe = race_safeguard(dec["cond1"], sex_dec["cond1"])
+            lines.append(f"Race-coding safeguard passed: {safe}")
+            holds = holds and safe
         lines.append("Primary cell gcn/race decides:")
         lines.append("PREMISE HOLDS" if holds else "PREMISE FAILS")
     else:

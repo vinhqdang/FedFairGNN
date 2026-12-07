@@ -49,6 +49,13 @@ The premise holds if both:
       |per-state d_fed(2023)| >= 0.05 with the same sign in all seeds, and the across-state standard deviation of
       d_fed(2023) is at least 1.5 times that of d_central(2023) (mean over seeds).
 
+Race-coding safeguard (added after checking the processed data, before any training run): the share of RAC1P == 1
+drops from about 0.78 (2014-2019) to about 0.67 (2021-2023) because the race question and coding changed with the 2020
+Census, not because the population changed. If condition 1 for gcn/race is met only in years 2021-2023, it counts only
+if condition 1 is also met for gcn/sex in some year; otherwise the race drift is treated as a measurement artefact and
+condition 1 fails. Sex coding did not change. Note also that the positive rate rises from 0.30 (2014) to 0.46 (2023)
+because the 50,000 USD threshold is nominal.
+
 Reading of 2a and 2b (fixed before running): in 2a, |d| is taken per seed, averaged over years, and the fed minus
 central difference must be positive in each seed; in 2b, the across-state standard deviation is computed per seed and
 then averaged over seeds.
