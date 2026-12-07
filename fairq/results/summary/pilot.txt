@@ -1,0 +1,79 @@
+108 runs from results/pilot
+
+| dataset | q | defence | p | n | AUC | DPD | EO | acc_g0 | acc_g1 | D | prec | recall | minLoss | majLoss | rho |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| bail | 0 | median |  | 3 | 0.7166±0.0283 | 0.0090±0.0030 | 0.0323±0.0054 | 0.6723±0.0181 | 0.6962±0.0224 | -- | -- | -- | -- | -- | 0.0707±0.2256 |
+| bail | 0 | multikrum |  | 3 | 0.7161±0.0216 | 0.0136±0.0065 | 0.0324±0.0038 | 0.6531±0.0293 | 0.6901±0.0122 | -- | -- | -- | -- | -- | -0.0698±0.1266 |
+| bail | 0 | none |  | 3 | 0.7356±0.0167 | 0.0046±0.0030 | 0.0332±0.0036 | 0.6655±0.0181 | 0.7079±0.0046 | -- | -- | -- | -- | -- | -- |
+| bail | 0 | prune | 0.3 | 3 | 0.7166±0.0186 | 0.0091±0.0122 | 0.0191±0.0051 | 0.6553±0.0078 | 0.6938±0.0054 | 0.9906±0.0034 | -- | -- | 0.2459±0.0102 | 0.2491±0.0049 | -- |
+| bail | 0 | repair |  | 3 | 0.7176±0.0264 | 0.0139±0.0180 | 0.0405±0.0191 | 0.6432±0.0078 | 0.6921±0.0174 | 0.9904±0.0208 | -- | -- | 0.0791±0.0052 | 0.0794±0.0034 | -0.2121±0.3974 |
+| bail | 0 | trimmed_mean |  | 3 | 0.7284±0.0234 | 0.0095±0.0070 | 0.0266±0.0107 | 0.6583±0.0082 | 0.7033±0.0130 | -- | -- | -- | -- | -- | 0.2202±0.1577 |
+| bail | 0.3 | median |  | 3 | 0.6985±0.0398 | 0.0083±0.0087 | 0.0321±0.0121 | 0.6579±0.0250 | 0.6854±0.0291 | -- | -- | -- | -- | -- | 0.2381±0.7443 |
+| bail | 0.3 | multikrum |  | 3 | 0.7051±0.0350 | 0.0152±0.0076 | 0.0236±0.0215 | 0.6678±0.0370 | 0.6855±0.0286 | -- | -- | -- | -- | -- | -0.1619±0.7271 |
+| bail | 0.3 | none |  | 3 | 0.7090±0.0213 | 0.0128±0.0068 | 0.0187±0.0222 | 0.6463±0.0118 | 0.6897±0.0192 | -- | -- | -- | -- | -- | -- |
+| bail | 0.3 | prune | 0.3 | 3 | 0.7036±0.0234 | 0.0134±0.0133 | 0.0336±0.0073 | 0.6462±0.0096 | 0.6900±0.0131 | 0.9864±0.0067 | 0.5902±0.0703 | 0.5312±0.0632 | 0.2309±0.0054 | 0.2274±0.0065 | -- |
+| bail | 0.3 | repair |  | 3 | 0.6973±0.0314 | 0.0155±0.0124 | 0.0219±0.0195 | 0.6585±0.0349 | 0.6879±0.0160 | 0.9947±0.0218 | 0.6769±0.0810 | 0.2032±0.0242 | 0.0704±0.0025 | 0.0687±0.0054 | -0.0119±0.5818 |
+| bail | 0.3 | trimmed_mean |  | 3 | 0.7101±0.0321 | 0.0055±0.0078 | 0.0316±0.0026 | 0.6506±0.0196 | 0.6949±0.0206 | -- | -- | -- | -- | -- | 0.4405±0.6491 |
+| credit | 0 | median |  | 3 | 0.7423±0.0067 | 0.0336±0.0148 | 0.0391±0.0227 | 0.8054±0.0011 | 0.7630±0.0192 | -- | -- | -- | -- | -- | 0.4384±0.4616 |
+| credit | 0 | multikrum |  | 3 | 0.7459±0.0034 | 0.0103±0.0045 | 0.0451±0.0186 | 0.7996±0.0066 | 0.7459±0.0245 | -- | -- | -- | -- | -- | -0.5354±0.5129 |
+| credit | 0 | none |  | 3 | 0.7525±0.0038 | 0.0171±0.0167 | 0.0366±0.0138 | 0.8047±0.0052 | 0.7479±0.0133 | -- | -- | -- | -- | -- | -- |
+| credit | 0 | prune | 0.3 | 3 | 0.7577±0.0036 | 0.0249±0.0033 | 0.0194±0.0054 | 0.8058±0.0045 | 0.7569±0.0067 | 3.1804±0.0069 | -- | -- | 0.5996±0.0139 | 0.4090±0.0092 | -- |
+| credit | 0 | repair |  | 3 | 0.7568±0.0037 | 0.0258±0.0123 | 0.0334±0.0114 | 0.8041±0.0065 | 0.7514±0.0177 | 5.2973±0.1802 | -- | -- | 0.2947±0.0135 | 0.1367±0.0039 | 0.0020±0.2601 |
+| credit | 0 | trimmed_mean |  | 3 | 0.7548±0.0041 | 0.0329±0.0122 | 0.0399±0.0260 | 0.8066±0.0042 | 0.7558±0.0180 | -- | -- | -- | -- | -- | 0.3293±0.6387 |
+| credit | 0.3 | median |  | 3 | 0.7462±0.0012 | 0.0493±0.0156 | 0.0764±0.0335 | 0.7976±0.0103 | 0.7676±0.0099 | -- | -- | -- | -- | -- | 0.0595±0.4522 |
+| credit | 0.3 | multikrum |  | 3 | 0.7409±0.0103 | 0.0093±0.0011 | 0.0234±0.0157 | 0.8002±0.0100 | 0.7538±0.0136 | -- | -- | -- | -- | -- | -0.2616±0.6072 |
+| credit | 0.3 | none |  | 3 | 0.7493±0.0083 | 0.0321±0.0102 | 0.0554±0.0308 | 0.8042±0.0091 | 0.7739±0.0127 | -- | -- | -- | -- | -- | -- |
+| credit | 0.3 | prune | 0.3 | 3 | 0.7542±0.0020 | 0.0167±0.0102 | 0.0245±0.0113 | 0.8045±0.0059 | 0.7561±0.0119 | 3.3087±0.0459 | 0.8407±0.0146 | 0.7566±0.0132 | 0.5163±0.0173 | 0.3295±0.0036 | -- |
+| credit | 0.3 | repair |  | 3 | 0.7501±0.0019 | 0.0341±0.0125 | 0.0486±0.0413 | 0.8043±0.0080 | 0.7686±0.0108 | 5.3401±0.5231 | 0.9615±0.0134 | 0.2885±0.0041 | 0.2185±0.0144 | 0.0982±0.0038 | -0.1548±0.5872 |
+| credit | 0.3 | trimmed_mean |  | 3 | 0.7502±0.0068 | 0.0345±0.0060 | 0.0584±0.0391 | 0.8039±0.0087 | 0.7750±0.0165 | -- | -- | -- | -- | -- | 0.1071±0.6092 |
+| german | 0 | median |  | 3 | 0.6708±0.0640 | 0.1036±0.0438 | 0.1417±0.0417 | 0.7366±0.0102 | 0.6457±0.0791 | -- | -- | -- | -- | -- | -0.1233±0.1714 |
+| german | 0 | multikrum |  | 3 | 0.6516±0.0191 | 0.0805±0.0578 | 0.0785±0.0346 | 0.7235±0.0338 | 0.6763±0.0206 | -- | -- | -- | -- | -- | 0.2163±0.1143 |
+| german | 0 | none |  | 3 | 0.6852±0.0660 | 0.1007±0.0584 | 0.0999±0.0590 | 0.7460±0.0169 | 0.6720±0.0555 | -- | -- | -- | -- | -- | -- |
+| german | 0 | prune | 0.3 | 3 | 0.6913±0.0426 | 0.0893±0.0442 | 0.1176±0.0359 | 0.7422±0.0286 | 0.6353±0.0559 | 1.0694±0.2307 | -- | -- | 0.2024±0.0191 | 0.2623±0.0102 | -- |
+| german | 0 | repair |  | 3 | 0.6565±0.0186 | 0.0927±0.0393 | 0.1187±0.0763 | 0.7123±0.0233 | 0.6538±0.0262 | 1.1931±0.3285 | -- | -- | 0.0586±0.0130 | 0.0840±0.0064 | 0.3992±0.1965 |
+| german | 0 | trimmed_mean |  | 3 | 0.6757±0.0625 | 0.1050±0.0369 | 0.1527±0.0340 | 0.7309±0.0142 | 0.6499±0.0992 | -- | -- | -- | -- | -- | -0.1881±0.1965 |
+| german | 0.3 | median |  | 3 | 0.6599±0.0789 | 0.0791±0.0179 | 0.1112±0.0132 | 0.7383±0.0302 | 0.6314±0.0804 | -- | -- | -- | -- | -- | -0.4249±0.1650 |
+| german | 0.3 | multikrum |  | 3 | 0.6524±0.0436 | 0.0774±0.0674 | 0.0944±0.0520 | 0.7027±0.0281 | 0.6449±0.0330 | -- | -- | -- | -- | -- | 0.3263±0.2496 |
+| german | 0.3 | none |  | 3 | 0.6738±0.0695 | 0.0700±0.0382 | 0.0886±0.0432 | 0.7214±0.0191 | 0.6453±0.0787 | -- | -- | -- | -- | -- | -- |
+| german | 0.3 | prune | 0.3 | 3 | 0.6881±0.0452 | 0.0834±0.0361 | 0.1182±0.0284 | 0.7368±0.0106 | 0.6218±0.0150 | 1.0921±0.0678 | 0.4901±0.0465 | 0.4410±0.0412 | 0.1948±0.0142 | 0.2475±0.0189 | -- |
+| german | 0.3 | repair |  | 3 | 0.6528±0.0483 | 0.0455±0.0397 | 0.0645±0.0581 | 0.7195±0.0288 | 0.6457±0.0527 | 0.9462±0.0971 | 0.6165±0.1096 | 0.1873±0.0308 | 0.0608±0.0093 | 0.0746±0.0141 | -0.3132±0.3762 |
+| german | 0.3 | trimmed_mean |  | 3 | 0.6572±0.0694 | 0.0841±0.0232 | 0.1198±0.0525 | 0.7404±0.0131 | 0.6268±0.0859 | -- | -- | -- | -- | -- | -0.4130±0.1806 |
+
+Decision rule at q=0.3:
+  bail     prune         n=3 meanΔDPD=+0.0006 all>0=False cond1=False | meanD=0.986 mean_rho=nan cond2=False -> no
+  bail     repair        n=3 meanΔDPD=+0.0027 all>0=False cond1=False | meanD=0.995 mean_rho=-0.012 cond2=False -> no
+  bail     median        n=3 meanΔDPD=-0.0046 all>0=False cond1=False | meanD=nan mean_rho=0.238 cond2=False -> no
+  bail     trimmed_mean  n=3 meanΔDPD=-0.0073 all>0=False cond1=False | meanD=nan mean_rho=0.440 cond2=True -> no
+  bail     multikrum     n=3 meanΔDPD=+0.0024 all>0=False cond1=False | meanD=nan mean_rho=-0.162 cond2=False -> no
+  credit   prune         n=3 meanΔDPD=-0.0154 all>0=False cond1=False | meanD=3.309 mean_rho=nan cond2=True -> no
+  credit   repair        n=3 meanΔDPD=+0.0019 all>0=False cond1=False | meanD=5.340 mean_rho=-0.155 cond2=True -> no
+  credit   median        n=3 meanΔDPD=+0.0171 all>0=True cond1=False | meanD=nan mean_rho=0.060 cond2=False -> no
+  credit   trimmed_mean  n=3 meanΔDPD=+0.0024 all>0=False cond1=False | meanD=nan mean_rho=0.107 cond2=False -> no
+  credit   multikrum     n=3 meanΔDPD=-0.0228 all>0=False cond1=False | meanD=nan mean_rho=-0.262 cond2=False -> no
+  german   prune         n=3 meanΔDPD=+0.0134 all>0=True cond1=False | meanD=1.092 mean_rho=nan cond2=False -> no
+  german   repair        n=3 meanΔDPD=-0.0245 all>0=False cond1=False | meanD=0.946 mean_rho=-0.313 cond2=True -> no
+  german   median        n=3 meanΔDPD=+0.0091 all>0=False cond1=False | meanD=nan mean_rho=-0.425 cond2=False -> no
+  german   trimmed_mean  n=3 meanΔDPD=+0.0141 all>0=False cond1=False | meanD=nan mean_rho=-0.413 cond2=False -> no
+  german   multikrum     n=3 meanΔDPD=+0.0074 all>0=False cond1=False | meanD=nan mean_rho=0.326 cond2=False -> no
+datasets with a passing defence: []
+PREMISE FAILS (needs >= 2 datasets)
+
+(q=0 shown for reference; the rule is applied at q=0.3)
+Decision rule at q=0:
+  bail     prune         n=3 meanΔDPD=+0.0045 all>0=False cond1=False | meanD=0.991 mean_rho=nan cond2=False -> no
+  bail     repair        n=3 meanΔDPD=+0.0093 all>0=False cond1=False | meanD=0.990 mean_rho=-0.212 cond2=False -> no
+  bail     median        n=3 meanΔDPD=+0.0044 all>0=True cond1=False | meanD=nan mean_rho=0.071 cond2=False -> no
+  bail     trimmed_mean  n=3 meanΔDPD=+0.0049 all>0=False cond1=False | meanD=nan mean_rho=0.220 cond2=False -> no
+  bail     multikrum     n=3 meanΔDPD=+0.0089 all>0=True cond1=False | meanD=nan mean_rho=-0.070 cond2=False -> no
+  credit   prune         n=3 meanΔDPD=+0.0078 all>0=False cond1=False | meanD=3.180 mean_rho=nan cond2=True -> no
+  credit   repair        n=3 meanΔDPD=+0.0086 all>0=False cond1=False | meanD=5.297 mean_rho=0.002 cond2=True -> no
+  credit   median        n=3 meanΔDPD=+0.0165 all>0=True cond1=False | meanD=nan mean_rho=0.438 cond2=True -> no
+  credit   trimmed_mean  n=3 meanΔDPD=+0.0157 all>0=True cond1=False | meanD=nan mean_rho=0.329 cond2=True -> no
+  credit   multikrum     n=3 meanΔDPD=-0.0068 all>0=False cond1=False | meanD=nan mean_rho=-0.535 cond2=True -> no
+  german   prune         n=3 meanΔDPD=-0.0114 all>0=False cond1=False | meanD=1.069 mean_rho=nan cond2=False -> no
+  german   repair        n=3 meanΔDPD=-0.0079 all>0=False cond1=False | meanD=1.193 mean_rho=0.399 cond2=False -> no
+  german   median        n=3 meanΔDPD=+0.0029 all>0=False cond1=False | meanD=nan mean_rho=-0.123 cond2=False -> no
+  german   trimmed_mean  n=3 meanΔDPD=+0.0043 all>0=False cond1=False | meanD=nan mean_rho=-0.188 cond2=False -> no
+  german   multikrum     n=3 meanΔDPD=-0.0202 all>0=False cond1=False | meanD=nan mean_rho=0.216 cond2=False -> no
+datasets with a passing defence: []
+PREMISE FAILS (needs >= 2 datasets)
