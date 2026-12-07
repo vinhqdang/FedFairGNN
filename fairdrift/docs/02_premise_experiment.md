@@ -8,6 +8,8 @@ If the answer is no, the project stops here.
 
 - folktables ACSIncome (label PINCP > 50,000), ACS PUMS 1-year person data, years 2014-2019 and 2021-2023
   (2020 has no standard 1-year release). Same 10 states as before: CA TX FL NY PA IL OH GA NC MI.
+- Filters: AGEP > 16, PINCP > 100 (ACSIncome uses >= 100; the difference is people with exactly 100 USD), WKHP > 0,
+  PWGTP >= 1.
 - Per (state, year): fixed random sample of 3000 persons (sample seed 0); 60/20/20 train/val/test split (split seed =
   run seed). Raw files are deleted after sampling.
 - Inputs: AGEP, COW, SCHL, MAR, POBP, WKHP (as in ACSIncome, minus four columns). RELP is dropped because it became
@@ -46,6 +48,10 @@ The premise holds if both:
    b. heterogeneity across clients: in the latest year (2023), at least 3 of 10 states have
       |per-state d_fed(2023)| >= 0.05 with the same sign in all seeds, and the across-state standard deviation of
       d_fed(2023) is at least 1.5 times that of d_central(2023) (mean over seeds).
+
+Reading of 2a and 2b (fixed before running): in 2a, |d| is taken per seed, averaged over years, and the fed minus
+central difference must be positive in each seed; in 2b, the across-state standard deviation is computed per seed and
+then averaged over seeds.
 
 The same rule is reported for mlp/race and for sex, but only the primary cell decides. Results are reported whichever
 way they come out.
