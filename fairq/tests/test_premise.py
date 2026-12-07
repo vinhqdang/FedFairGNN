@@ -390,3 +390,112 @@ def test_decision_rule_prune_needs_D():
         if r["config"]["defence"] == "prune":
             r["edge_stats"]["D"] = 1.0
     assert not decision_rule(runs)[1]
+
+
+# --------------------------------------------------------------------------- new datasets (no network)
+import pandas as pd  # noqa: E402
+
+from src.data.datasets import knn_graph_within_groups, twitch_to_data  # noqa: E402
+from src.data.partition import partition_graph  # noqa: E402
+
+
+def _undirected_set(ei):
+    d = set(map(tuple, ei.t().tolist()))
+    assert all((v, u) in d for (u, v) in d), "not symmetric"
+    assert all(u != v for u, v in d), "self loop"
+    assert ei.shape[1] == len(d), "duplicate directed edges"
+    return d
+
+
+def test_knn_graph_nearest_neighbours_and_symmetry():
+    # three tight pairs at different angles: each point's 1-NN is its partner
+    x = np.array([[1.0, 0.0], [0.99, 0.05], [0.0, 1.0], [0.05, 0.99],
+                  [-1.0, 0.0], [-0.99, -0.05]])
+    ei = knn_graph_within_groups(x, np.zeros(6, dtype=int), k=1)
+    assert _undirected_set(ei) == {(0, 1), (1, 0), (2, 3), (3, 2), (4, 5), (5, 4)}
+
+
+def test_knn_graph_has_no_cross_group_edges():
+    # group 0 sits right next to group 1, so cross-group pairs are the closest ones
+    x = np.array([[1.0, 0.0], [1.0, 0.1], [1.0, 0.2],        # group 0
+                  [1.0, 0.05], [1.0, 0.15], [1.0, 0.25]])    # group 1
+    groups = np.array([0, 0, 0, 1, 1, 1])
+    ei = knn_graph_within_groups(x, groups, k=2)
+    d = _undirected_set(ei)
+    assert all(groups[u] == groups[v] for u, v in d)
+    # k=2 inside a group of 3 links every pair: 3 undirected edges per group, 6 directed each
+    assert len(d) == 2 * 3 * 2
+
+
+def test_knn_graph_rejects_group_not_larger_than_k():
+    with pytest.raises(ValueError):
+        knn_graph_within_groups(np.ones((3, 2)), np.zeros(3, dtype=int), k=3)
+
+
+def test_given_partition_uses_client_of_on_synthetic_frame():
+    n = 12
+    client_of = np.repeat(np.arange(3), 4)                    # clients 0,1,2 with 4 nodes each
+    ei = torch.tensor([[0, 1, 4, 5, 3, 4, 8, 9], [1, 0, 5, 4, 4, 3, 9, 8]], dtype=torch.long)
+    data = Data(x=torch.arange(n * 2, dtype=torch.float32).view(n, 2), edge_index=ei,
+                y=torch.arange(n, dtype=torch.float32) % 2,
+                sensitive_attr=torch.arange(n) % 2,
+                train_mask=torch.ones(n, dtype=torch.bool), val_mask=torch.zeros(n, dtype=torch.bool),
+                test_mask=torch.zeros(n, dtype=torch.bool),
+                client_of=torch.tensor(client_of))
+    clients = partition_graph(data, 3, method="given")
+    assert len(clients) == 3
+    assert [c.num_nodes for c in clients] == [4, 4, 4]
+    assert torch.equal(clients[1].x, data.x[4:8])
+    assert torch.equal(clients[2].y, data.y[8:12])
+    # induced edges only: 3-4 crosses clients 0 and 1 and is dropped
+    for c in clients:
+        assert _undirected_set(c.edge_index) == {(0, 1), (1, 0)}
+    with pytest.raises(ValueError):
+        partition_graph(data, 4, method="given")              # client_of has 3 values, not 4
+    no_co = data.clone()
+    del no_co.client_of
+    with pytest.raises(ValueError):
+        partition_graph(no_co, 3, method="given")
+
+
+def test_twitch_preprocessing_on_five_rows():
+    feat = pd.DataFrame({
+        "numeric_id": [10, 11, 12, 13, 14],
+        "views": [0, 99, 1000, 5, 7],
+        "life_time": [100, 200, 300, 400, 500],
+        "dead_account": [0, 1, 0, 0, 1],
+        "affiliate": [1, 0, 1, 0, 0],
+        "created_at": ["2016-02-16", "2011-05-19", "2010-02-27", "2016-01-01", "2012-07-09"],
+        "updated_at": ["2018-10-12", "2018-10-08", "2018-10-12", "2017-05-05", "2018-01-01"],
+        "language": ["EN", "DE", "EN", "OTHER", "en"],
+        "mature": [1, 0, 1, 0, 1],
+    })
+    edges = np.array([[10, 11], [11, 10], [12, 12], [13, 99], [13, 14], [10, 11]])
+    data = twitch_to_data(feat, edges, seed=0)
+    assert data.x.shape == (5, 7)
+    assert torch.allclose(data.x.mean(0), torch.zeros(7), atol=1e-3)   # z-scored (float32 rounding)
+    assert torch.equal(data.sensitive_attr, torch.tensor([1, 0, 1, 0, 1]))   # EN (any case) -> 1
+    assert torch.equal(data.y, torch.tensor([1.0, 0.0, 1.0, 0.0, 1.0]))
+    # 10-11 and 13-14 are the only valid edges (self-loop, unknown id 99 and duplicate dropped)
+    assert _undirected_set(data.edge_index) == {(0, 1), (1, 0), (3, 4), (4, 3)}
+    assert int((data.train_mask | data.val_mask | data.test_mask).sum()) == 5
+    assert data.meta.sensitive_name == "language_EN" and data.meta.label_name == "mature"
+
+
+def test_acs_to_data_drops_race_and_keeps_states_separate():
+    from src.data.datasets import acs_to_data
+    rng = np.random.default_rng(0)
+    n = 40
+    feats = pd.DataFrame({"AGEP": rng.integers(18, 80, n), "SEX": rng.integers(1, 3, n),
+                          "RAC1P": rng.integers(1, 10, n)})
+    race = feats["RAC1P"].values
+    label = rng.integers(0, 2, n)
+    client_of = np.repeat(np.arange(2), 20)
+    d = acs_to_data(feats, label, race, client_of, seed=0, k=3)
+    assert d.x.shape == (n, 2)                                   # RAC1P removed
+    assert torch.equal(d.sensitive_attr, torch.tensor((race == 1).astype(np.int64)))
+    assert torch.equal(d.client_of, torch.tensor(client_of))
+    assert (d.client_of[d.edge_index[0]] == d.client_of[d.edge_index[1]]).all()
+    _undirected_set(d.edge_index)
+    parts = partition_graph(d, 2, method="given")
+    assert [p.num_nodes for p in parts] == [20, 20]

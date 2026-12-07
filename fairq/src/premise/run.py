@@ -167,7 +167,11 @@ def run_experiment(data, *, dataset: str, seed: int, q: float, defence: str,
     s_full = data.sensitive_attr
     minority = 1 if int((s_full == 1).sum()) < int((s_full == 0).sum()) else 0
 
-    parts = partition_graph(data, cfg["num_clients"], method="dirichlet",
+    # ACS clients are the 10 states (fixed by the data); every other dataset uses Dirichlet over labels.
+    method = "given" if dataset.lower() == "acs" else "dirichlet"
+    if method == "given" and cfg["num_clients"] != 10:
+        raise ValueError("dataset acs has 10 clients (one per state); num_clients must be 10")
+    parts = partition_graph(data, cfg["num_clients"], method=method,
                             alpha=cfg["alpha"], by="label", seed=seed)
     K = len(parts)
     gen = torch.Generator().manual_seed(seed)

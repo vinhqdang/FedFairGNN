@@ -1,6 +1,7 @@
 """Enumerate the premise pilot grid, skip finished runs, and run the rest in a process pool.
 
 Usage (from fairq/):  python -m src.premise.grid --datasets german bail credit --seeds 0 1 2
+Datasets: german bail credit pokec_z pokec_n nba twitch acs (acs forces the 10 state clients).
 """
 import os
 
@@ -13,6 +14,7 @@ import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
+from ..data.datasets import AVAILABLE_DATASETS
 from .run import DEFAULT_DATA_ROOT, DEFENCES, result_name, run
 
 DEFAULT_OUT = str(Path(__file__).resolve().parents[2] / "results" / "pilot")
@@ -45,7 +47,8 @@ def enumerate_tasks(datasets, seeds, qs, defences, rounds, out_dir, p, data_root
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--datasets", nargs="+", default=["german", "bail", "credit"])
+    ap.add_argument("--datasets", nargs="+", default=["german", "bail", "credit"],
+                    choices=AVAILABLE_DATASETS)
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     ap.add_argument("--qs", nargs="+", type=float, default=[0.0, 0.3])
     ap.add_argument("--defences", nargs="+", default=list(DEFENCES), choices=DEFENCES)
