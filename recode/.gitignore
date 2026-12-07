@@ -1,2 +1,4 @@
 /data/
 *.log
+/e1_chain.sh
+/e1_chain.log

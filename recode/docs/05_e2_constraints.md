@@ -37,3 +37,11 @@ H6 (post-processing is the most exposed): on at least 2 tasks, |E(2021)| of `to_
 
 Each hypothesis is reported as supported or not. If H4 and H5 both fail, the constraint part is dropped from the paper
 and reported as a negative result.
+
+## Clarifications fixed before running E2
+
+- `eg_lr` wraps the full E0/E1 LR pipeline (one-hot plus scaling, refit inside each EG iteration), because fairlearn
+  rejects the sparse one-hot matrix. Accuracy and DPD of `eg_lr` threshold its mixture probability at 0.5.
+- `to_hgb` predictions are drawn once per run with random_state = seed; the bootstrap resamples those predictions.
+- H5 is supported only if it holds for every one of the three constrained methods ("for each constrained method").
+- H4 uses E(2021) for the size and sign condition and the Delta(2021) interval for the coding condition.
