@@ -1,0 +1,134 @@
+Constraint experiment E2 summary (30 runs, out=/home/user/FedFairGNN_main/recode/results/e2)
+
+ACSIncome, none_lr (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.881±0.000     0.877±0.001     0.877±0.000     0.877±0.000
+  accuracy           0.804±0.001     0.796±0.001     0.791±0.001     0.784±0.000
+  DPD D1             0.123±0.003     0.136±0.001     0.129±0.002     0.129±0.001
+  DPD D2             0.123±0.002     0.125±0.001     0.119±0.003     0.119±0.002
+  DPD D3             0.152±0.002     0.143±0.001     0.136±0.002     0.137±0.002
+  Delta(D1-D3)     0.0000±0.0000   0.0224±0.0009   0.0221±0.0009   0.0205±0.0010
+  E = DPD-DPD19     0.0000±0.0000   0.0127±0.0036   0.0059±0.0028   0.0053±0.0043
+  bootstrap Delta(2021) seed 0: point=+0.0221 CI=[+0.0194, +0.0247]
+
+ACSIncome, none_hgb (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.887±0.000     0.884±0.001     0.884±0.000     0.885±0.000
+  accuracy           0.807±0.001     0.801±0.002     0.797±0.001     0.791±0.001
+  DPD D1             0.125±0.002     0.137±0.003     0.130±0.002     0.129±0.001
+  DPD D2             0.123±0.002     0.125±0.002     0.120±0.003     0.119±0.002
+  DPD D3             0.153±0.001     0.144±0.003     0.138±0.003     0.138±0.001
+  Delta(D1-D3)     0.0000±0.0000   0.0218±0.0011   0.0217±0.0010   0.0198±0.0005
+  E = DPD-DPD19     0.0000±0.0000   0.0121±0.0034   0.0058±0.0038   0.0042±0.0021
+  bootstrap Delta(2021) seed 0: point=+0.0208 CI=[+0.0180, +0.0235]
+
+ACSIncome, eg_lr (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.777±0.001     0.771±0.001     0.767±0.002     0.764±0.000
+  accuracy           0.794±0.000     0.785±0.001     0.779±0.001     0.772±0.001
+  DPD D1             0.013±0.002     0.043±0.001     0.037±0.002     0.037±0.001
+  DPD D2             0.007±0.002     0.013±0.002     0.007±0.002     0.008±0.002
+  DPD D3             0.056±0.002     0.052±0.001     0.047±0.001     0.049±0.001
+  Delta(D1-D3)     0.0000±0.0000   0.0334±0.0005   0.0331±0.0018   0.0312±0.0008
+  E = DPD-DPD19     0.0000±0.0000   0.0297±0.0018   0.0239±0.0008   0.0238±0.0013
+  bootstrap Delta(2021) seed 0: point=+0.0339 CI=[+0.0311, +0.0367]
+
+ACSIncome, rw_hgb (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.887±0.000     0.884±0.001     0.883±0.000     0.884±0.001
+  accuracy           0.807±0.000     0.801±0.001     0.796±0.001     0.791±0.001
+  DPD D1             0.107±0.002     0.121±0.003     0.115±0.002     0.113±0.000
+  DPD D2             0.105±0.002     0.109±0.002     0.103±0.004     0.102±0.001
+  DPD D3             0.136±0.002     0.129±0.003     0.122±0.003     0.122±0.001
+  Delta(D1-D3)     0.0000±0.0000   0.0225±0.0004   0.0224±0.0011   0.0204±0.0006
+  E = DPD-DPD19     0.0000±0.0000   0.0146±0.0038   0.0079±0.0042   0.0064±0.0020
+  bootstrap Delta(2021) seed 0: point=+0.0221 CI=[+0.0193, +0.0249]
+
+ACSIncome, to_hgb (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.887±0.000     0.884±0.001     0.883±0.000     0.884±0.000
+  accuracy           0.802±0.001     0.794±0.002     0.791±0.002     0.786±0.002
+  DPD D1             0.006±0.003     0.007±0.005     0.003±0.002     0.004±0.003
+  DPD D2             0.005±0.003     0.010±0.005     0.005±0.002     0.003±0.005
+  DPD D3             0.055±0.007     0.022±0.005     0.017±0.003     0.018±0.005
+  Delta(D1-D3)     0.0000±0.0000   0.0341±0.0083   0.0345±0.0080   0.0353±0.0046
+  E = DPD-DPD19     0.0000±0.0000   0.0008±0.0069  -0.0032±0.0039  -0.0018±0.0027
+  bootstrap Delta(2021) seed 0: point=+0.0413 CI=[+0.0386, +0.0440]
+
+AUC source: none_lr=predict_proba, none_hgb=predict_proba, eg_lr=pmf_predict_column_1, rw_hgb=predict_proba, to_hgb=underlying_none_hgb_scores
+
+ACSPublicCoverage, none_lr (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.789±0.002     0.771±0.001     0.769±0.001     0.765±0.001
+  accuracy           0.780±0.001     0.756±0.001     0.751±0.000     0.744±0.001
+  DPD D1             0.031±0.001     0.017±0.002     0.015±0.001     0.009±0.001
+  DPD D2             0.033±0.000     0.028±0.002     0.027±0.001     0.021±0.001
+  DPD D3             0.012±0.001     0.014±0.002     0.011±0.001     0.007±0.002
+  Delta(D1-D3)     0.0000±0.0000  -0.0165±0.0007  -0.0152±0.0001  -0.0168±0.0006
+  E = DPD-DPD19     0.0000±0.0000  -0.0142±0.0033  -0.0157±0.0019  -0.0216±0.0005
+  bootstrap Delta(2021) seed 0: point=-0.0157 CI=[-0.0181, -0.0135]
+
+ACSPublicCoverage, none_hgb (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.834±0.002     0.813±0.001     0.812±0.001     0.806±0.000
+  accuracy           0.803±0.001     0.779±0.001     0.774±0.001     0.766±0.001
+  DPD D1             0.040±0.001     0.019±0.001     0.016±0.001     0.011±0.002
+  DPD D2             0.044±0.000     0.035±0.000     0.031±0.000     0.026±0.002
+  DPD D3             0.016±0.001     0.016±0.002     0.012±0.001     0.007±0.002
+  Delta(D1-D3)     0.0000±0.0000  -0.0212±0.0005  -0.0196±0.0009  -0.0210±0.0007
+  E = DPD-DPD19     0.0000±0.0000  -0.0211±0.0020  -0.0239±0.0024  -0.0295±0.0012
+  bootstrap Delta(2021) seed 0: point=-0.0206 CI=[-0.0231, -0.0182]
+
+ACSPublicCoverage, eg_lr (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.677±0.002     0.664±0.000     0.665±0.001     0.663±0.002
+  accuracy           0.780±0.001     0.756±0.001     0.750±0.001     0.743±0.001
+  DPD D1             0.013±0.002     0.001±0.001     0.003±0.000     0.007±0.001
+  DPD D2             0.013±0.001     0.007±0.001     0.006±0.002     0.002±0.002
+  DPD D3             0.007±0.002     0.004±0.001     0.006±0.001     0.009±0.001
+  Delta(D1-D3)     0.0000±0.0000  -0.0082±0.0045  -0.0098±0.0040  -0.0084±0.0041
+  E = DPD-DPD19     0.0000±0.0000  -0.0116±0.0016  -0.0105±0.0015  -0.0060±0.0032
+  bootstrap Delta(2021) seed 0: point=-0.0048 CI=[-0.0127, +0.0044]
+
+ACSPublicCoverage, rw_hgb (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.833±0.002     0.813±0.000     0.811±0.001     0.805±0.000
+  accuracy           0.803±0.001     0.779±0.001     0.773±0.001     0.766±0.001
+  DPD D1             0.031±0.002     0.011±0.001     0.007±0.001     0.002±0.002
+  DPD D2             0.034±0.001     0.025±0.001     0.021±0.001     0.016±0.002
+  DPD D3             0.007±0.001     0.007±0.001     0.003±0.001     0.002±0.001
+  Delta(D1-D3)     0.0000±0.0000  -0.0207±0.0006  -0.0194±0.0011  -0.0246±0.0022
+  E = DPD-DPD19     0.0000±0.0000  -0.0200±0.0029  -0.0234±0.0029  -0.0290±0.0005
+  bootstrap Delta(2021) seed 0: point=-0.0202 CI=[-0.0226, -0.0180]
+
+ACSPublicCoverage, to_hgb (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.834±0.002     0.813±0.001     0.811±0.001     0.805±0.000
+  accuracy           0.802±0.000     0.778±0.001     0.772±0.001     0.764±0.001
+  DPD D1             0.001±0.001     0.021±0.001     0.023±0.002     0.030±0.004
+  DPD D2             0.006±0.000     0.002±0.001     0.005±0.003     0.011±0.003
+  DPD D3             0.014±0.000     0.022±0.001     0.025±0.002     0.030±0.003
+  Delta(D1-D3)     0.0000±0.0000   0.0113±0.0025   0.0103±0.0021   0.0119±0.0021
+  E = DPD-DPD19     0.0000±0.0000   0.0198±0.0022   0.0219±0.0034   0.0281±0.0051
+  bootstrap Delta(2021) seed 0: point=+0.0136 CI=[+0.0058, +0.0153]
+
+AUC source: none_lr=predict_proba, none_hgb=predict_proba, eg_lr=pmf_predict_column_1, rw_hgb=predict_proba, to_hgb=underlying_none_hgb_scores
+
+Pre-registered hypotheses
+H4 (constraints break under recoding: eg_lr, at least 2 tasks with |E(2021)| >= 0.02, same sign in all seeds, bootstrap CI of Delta(2021) excludes 0):
+  ACSIncome eg_lr: E(2021) mean=+0.0297 signs=+++ bootstrap CI=[+0.0311, +0.0367] per-task condition=True
+  ACSPublicCoverage eg_lr: E(2021) mean=-0.0116 signs=--- bootstrap CI=[-0.0127, +0.0044] per-task condition=False
+  H4: NOT SUPPORTED
+
+H5 (the coding effect is not removed: |Delta(2021)| seed mean of each constrained method is at least half of its unconstrained model of the same family, on at least 2 tasks):
+  eg_lr: ACSIncome: +0.0334 vs none_lr +0.0224  ACSPublicCoverage: -0.0082 vs none_lr -0.0165  condition=False
+  rw_hgb: ACSIncome: +0.0225 vs none_hgb +0.0218  ACSPublicCoverage: -0.0207 vs none_hgb -0.0212  condition=True
+  to_hgb: ACSIncome: +0.0341 vs none_hgb +0.0218  ACSPublicCoverage: +0.0113 vs none_hgb -0.0212  condition=True
+  H5: NOT SUPPORTED
+
+H6 (post-processing is most exposed: on at least 2 tasks |E(2021)| of to_hgb exceeds that of rw_hgb and eg_lr, seed means):
+  ACSIncome: to_hgb=+0.0008 rw_hgb=+0.0146 eg_lr=+0.0297
+  ACSPublicCoverage: to_hgb=+0.0198 rw_hgb=-0.0200 eg_lr=-0.0116
+  H6: NOT SUPPORTED
+
+H4 and H5 both not supported: the constraint part is dropped and reported as a negative result.

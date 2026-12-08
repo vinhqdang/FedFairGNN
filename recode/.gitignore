@@ -2,3 +2,5 @@
 *.log
 /e1_chain.sh
 /e1_chain.log
+/e2_chain.sh
+/e2_chain.log
