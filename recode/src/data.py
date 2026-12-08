@@ -17,7 +17,7 @@ import folktables
 import numpy as np
 import pandas as pd
 
-from src.experiments import E0, GROUP_COLUMNS, LABEL, SAMPLE_SEED, STATE_CODES, YEARS, get_experiment
+from src.experiments import E0, GROUP_COLUMNS, LABEL, SAMPLE_SEED, STATE_CODES, get_experiment
 
 STATES = E0.states
 TASKS = E0.tasks
@@ -66,12 +66,16 @@ def task_frame(df, task, exp=E0):
     """Apply the folktables filter for ``task`` and keep its model inputs and the group columns.
     Features missing from the file are filled with -1 (the folktables fill value for missing codes)."""
     problem = task_problem(task)
+    absent_extra = [c for c in exp.extra_columns if c not in df.columns]
+    if absent_extra:
+        raise ValueError(f"{task}: columns kept for {exp.name} are absent from the file: {absent_extra}")
     absent = absent_features(df, task)
     if absent:
         df = df.assign(**{c: -1 for c in absent})
     sub = problem._preprocess(df)
     keep = [c for c in problem.features if not exp.excludes_input(c)]
     keep += [c for c in GROUP_COLUMNS if c not in keep]
+    keep += [c for c in exp.extra_columns if c not in keep]
     out = sub[keep].copy()
     out[LABEL] = problem.target_transform(sub[problem.target]).astype(int).to_numpy()
     return out.reset_index(drop=True)
@@ -136,7 +140,7 @@ def prepare(root, exp=E0):
     """Build every missing processed file; returns the number of processed files present afterwards."""
     root = Path(root)
     (root / exp.processed_dir).mkdir(parents=True, exist_ok=True)
-    for year in YEARS:
+    for year in exp.years:
         for state in exp.states:
             missing = [t for t in exp.tasks if not processed_path(root, t, year, state, exp).exists()]
             if not missing:
@@ -159,14 +163,14 @@ def prepare(root, exp=E0):
             raw = raw_path(root, year, state)
             if raw.exists():
                 raw.unlink()
-    return sum(1 for y in YEARS for s in exp.states for t in exp.tasks
+    return sum(1 for y in exp.years for s in exp.states for t in exp.tasks
                if processed_path(root, t, y, s, exp).exists())
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="data")
-    ap.add_argument("--exp", default="e0", choices=("e0", "e1"))
+    ap.add_argument("--exp", default="e0", choices=("e0", "e1", "e3"))
     args = ap.parse_args(argv)
     n = prepare(args.root, get_experiment(args.exp))
     print(f"processed files: {n}", flush=True)

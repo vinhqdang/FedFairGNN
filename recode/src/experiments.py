@@ -1,7 +1,9 @@
-"""Experiment settings. E0 is the premise experiment, E1 checks how general its coding effect is.
+"""Experiment settings. E0 is the premise experiment, E1 checks how general its coding effect is,
+E3 applies the approximate 2029 White coding to ACS data and measures the MENA group.
 
 E0 is the default everywhere, and every E0 setting stays as it was. E1 changes the states, the tasks,
-the sample cap, the directories and the input rule for race and Hispanic origin.
+the sample cap, the directories and the input rule for race and Hispanic origin. E3 changes the years,
+the tasks, the directories and keeps the ancestry columns for group definitions.
 """
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -52,6 +54,12 @@ E1_CATEGORICAL = {
 }
 
 
+E3_YEARS = (2019, 2023)
+E3_TASKS = ("ACSIncome", "ACSPublicCoverage", "ACSIncomePovertyRatio")
+E3_EXTRA_COLUMNS = ("ANC1P", "ANC2P", "POBP")
+E3_CATEGORICAL = {task: E1_CATEGORICAL[task] for task in E3_TASKS}
+
+
 @dataclass
 class Experiment:
     name: str
@@ -63,6 +71,8 @@ class Experiment:
     results_dir: Path
     race_rule: str
     per_state: bool
+    years: tuple = YEARS
+    extra_columns: tuple = ()
 
     def excludes_input(self, column):
         """True for columns that are never model inputs. Group columns are kept only for definitions."""
@@ -81,7 +91,13 @@ E1 = Experiment(
     processed_dir="processed_e1", results_dir=ROOT / "results" / "e1", race_rule="prefix", per_state=True,
 )
 
-EXPERIMENTS = {"e0": E0, "e1": E1}
+E3 = Experiment(
+    name="e3", states=E1_STATES, tasks=E3_TASKS, categorical=E3_CATEGORICAL, sample_cap=20000,
+    processed_dir="processed_e3", results_dir=ROOT / "results" / "e3", race_rule="prefix", per_state=False,
+    years=E3_YEARS, extra_columns=E3_EXTRA_COLUMNS,
+)
+
+EXPERIMENTS = {"e0": E0, "e1": E1, "e3": E3}
 
 
 def get_experiment(name):
