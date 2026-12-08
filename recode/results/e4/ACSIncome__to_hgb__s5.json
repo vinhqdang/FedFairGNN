@@ -1,0 +1,201 @@
+{
+  "config": {
+    "spec_version": 1,
+    "experiment": "e4",
+    "task": "ACSIncome",
+    "method": "to_hgb",
+    "seed": 5,
+    "train_year": 2019,
+    "eval_years": [
+      2019,
+      2022
+    ],
+    "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+    ],
+    "sample_cap": 20000,
+    "sample_seed": 1,
+    "train_frac": 0.7,
+    "threshold": 0.5,
+    "features": [
+      "AGEP",
+      "COW",
+      "SCHL",
+      "MAR",
+      "OCCP",
+      "POBP",
+      "RELP",
+      "WKHP",
+      "SEX"
+    ],
+    "categorical": [
+      "COW",
+      "SCHL",
+      "MAR",
+      "OCCP",
+      "POBP",
+      "RELP",
+      "SEX"
+    ],
+    "numeric": [
+      "AGEP",
+      "WKHP"
+    ],
+    "sensitive": "D1",
+    "groups": "e3",
+    "method_params": {
+      "val_frac": 0.2,
+      "constraint": "demographic_parity",
+      "predict_method": "predict_proba",
+      "underlying": "none_hgb trained on the remaining 80 percent of the 2019 train split",
+      "auc_source": "underlying scores"
+    },
+    "bootstrap": null
+  },
+  "years": {
+    "2019": {
+      "n_test": 230860,
+      "n_pos": 88349,
+      "pos_rate_pred": 0.35753270380317076,
+      "groups": {
+        "M": {
+          "n": 1346,
+          "n_pos": 576,
+          "tpr": 0.7916666666666666,
+          "fpr": 0.14285714285714285,
+          "pred_pos_rate": 0.42050520059435365,
+          "obs_pos_rate": 0.4279346210995542
+        },
+        "W29": {
+          "n": 170661,
+          "n_pos": 70958,
+          "tpr": 0.7031342484286479,
+          "fpr": 0.13364693138621705,
+          "pred_pos_rate": 0.3704302681924986,
+          "obs_pos_rate": 0.4157833365560966
+        },
+        "D1": {
+          "n": 186008,
+          "n_pos": 75045,
+          "tpr": 0.6957692051435805,
+          "fpr": 0.12694321530600292,
+          "pred_pos_rate": 0.3564362823104383,
+          "obs_pos_rate": 0.40345038923057075
+        },
+        "D3": {
+          "n": 171836,
+          "n_pos": 71470,
+          "tpr": 0.7037498251014411,
+          "fpr": 0.1336309108662296,
+          "pred_pos_rate": 0.37075467306035986,
+          "obs_pos_rate": 0.41591983053609255
+        }
+      },
+      "dpd": {
+        "D1": 0.005643446575676059,
+        "D3": 0.05171496040110263
+      },
+      "tpr_gap_M_W29": 0.08853241823801872
+    },
+    "2022": {
+      "n_test": 232362,
+      "n_pos": 100330,
+      "pos_rate_pred": 0.3810347647205653,
+      "groups": {
+        "M": {
+          "n": 1486,
+          "n_pos": 754,
+          "tpr": 0.7785145888594165,
+          "fpr": 0.14207650273224043,
+          "pred_pos_rate": 0.46500672947510097,
+          "obs_pos_rate": 0.5074024226110363
+        },
+        "W29": {
+          "n": 162284,
+          "n_pos": 75943,
+          "tpr": 0.6806288927221732,
+          "fpr": 0.12413569451361463,
+          "pred_pos_rate": 0.3845542382489956,
+          "obs_pos_rate": 0.46796357003771166
+        },
+        "D1": {
+          "n": 168250,
+          "n_pos": 78119,
+          "tpr": 0.6787209257670989,
+          "fpr": 0.12202238963286771,
+          "pred_pos_rate": 0.38049925705794946,
+          "obs_pos_rate": 0.4643031203566122
+        },
+        "D3": {
+          "n": 163580,
+          "n_pos": 76600,
+          "tpr": 0.6813838120104438,
+          "fpr": 0.12421246263508853,
+          "pred_pos_rate": 0.38512043037046095,
+          "obs_pos_rate": 0.46827240493947914
+        }
+      },
+      "dpd": {
+        "D1": 0.0019408477586215223,
+        "D3": 0.013802352966488962
+      },
+      "tpr_gap_M_W29": 0.0978856961372433
+    }
+  },
+  "changes": {
+    "tpr_gap_M_W29_2022": 0.0978856961372433,
+    "dpd_change_D3": -0.037912607434613665,
+    "E_D1_2022": -0.0037025988170545365
+  },
+  "bootstrap": null
+}
