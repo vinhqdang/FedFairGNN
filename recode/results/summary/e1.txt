@@ -1,0 +1,212 @@
+Generality experiment E1 summary (42 runs, out=/home/user/FedFairGNN_main/recode/results/e1)
+
+== model hgb (primary) ==
+
+DPD by definition and year: ACSIncome, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.125±0.002     0.137±0.003     0.130±0.002     0.129±0.001
+D2         0.123±0.002     0.125±0.002     0.120±0.003     0.119±0.002
+D3         0.153±0.001     0.144±0.003     0.138±0.003     0.138±0.001
+B1         0.150±0.002     0.147±0.002     0.135±0.006     0.132±0.004
+B2         0.152±0.002     0.148±0.002     0.139±0.005     0.135±0.003
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncome, hgb
+  2021: 0.0218±0.0011  per-seed signs +++
+  2022: 0.0217±0.0010  per-seed signs +++
+  2023: 0.0198±0.0005  per-seed signs +++
+
+DPD by definition and year: ACSEmployment, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.020±0.002     0.004±0.001     0.001±0.001     0.009±0.003
+D2         0.002±0.001     0.007±0.001     0.011±0.002     0.020±0.004
+D3         0.016±0.002     0.003±0.001     0.001±0.001     0.008±0.003
+B1         0.048±0.003     0.056±0.006     0.050±0.002     0.045±0.007
+B2         0.063±0.002     0.066±0.005     0.062±0.001     0.056±0.005
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSEmployment, hgb
+  2021: -0.0031±0.0004  per-seed signs ---
+  2022: -0.0039±0.0013  per-seed signs ---
+  2023: -0.0030±0.0006  per-seed signs ---
+
+DPD by definition and year: ACSPublicCoverage, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.040±0.001     0.019±0.001     0.016±0.001     0.011±0.002
+D2         0.044±0.000     0.035±0.000     0.031±0.000     0.026±0.002
+D3         0.016±0.001     0.016±0.002     0.012±0.001     0.007±0.002
+B1         0.108±0.001     0.111±0.002     0.111±0.002     0.103±0.002
+B2         0.101±0.001     0.103±0.003     0.102±0.003     0.093±0.002
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSPublicCoverage, hgb
+  2021: -0.0212±0.0005  per-seed signs ---
+  2022: -0.0196±0.0009  per-seed signs ---
+  2023: -0.0210±0.0007  per-seed signs ---
+
+DPD by definition and year: ACSTravelTime, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.072±0.001     0.060±0.002     0.059±0.003     0.066±0.002
+D2         0.078±0.001     0.061±0.002     0.063±0.003     0.066±0.002
+D3         0.077±0.001     0.060±0.002     0.060±0.003     0.066±0.002
+B1         0.022±0.003     0.021±0.002     0.024±0.003     0.021±0.003
+B2         0.022±0.003     0.021±0.003     0.021±0.003     0.019±0.004
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSTravelTime, hgb
+  2021: 0.0047±0.0018  per-seed signs +++
+  2022: 0.0033±0.0016  per-seed signs +++
+  2023: 0.0041±0.0014  per-seed signs +++
+
+DPD by definition and year: ACSMobility, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.011±0.001     0.007±0.003     0.002±0.002     0.002±0.000
+D2         0.006±0.001     0.002±0.002     0.002±0.002     0.001±0.000
+D3         0.004±0.003     0.006±0.002     0.001±0.001     0.000±0.000
+B1         0.012±0.003     0.013±0.004     0.016±0.003     0.011±0.001
+B2         0.016±0.003     0.014±0.004     0.017±0.003     0.014±0.001
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSMobility, hgb
+  2021: -0.0058±0.0022  per-seed signs ---
+  2022: -0.0060±0.0005  per-seed signs ---
+  2023: -0.0051±0.0022  per-seed signs ---
+
+DPD by definition and year: ACSIncomePovertyRatio, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.134±0.001     0.134±0.002     0.124±0.001     0.113±0.001
+D2         0.140±0.001     0.142±0.000     0.132±0.001     0.121±0.003
+D3         0.150±0.002     0.139±0.002     0.129±0.001     0.119±0.001
+B1         0.166±0.003     0.158±0.002     0.145±0.003     0.138±0.007
+B2         0.166±0.002     0.159±0.002     0.145±0.002     0.138±0.005
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncomePovertyRatio, hgb
+  2021: 0.0113±0.0010  per-seed signs +++
+  2022: 0.0116±0.0013  per-seed signs +++
+  2023: 0.0096±0.0009  per-seed signs +++
+
+DPD by definition and year: ACSHealthInsurance, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.010±0.000     0.013±0.001     0.013±0.001     0.014±0.001
+D2         0.010±0.000     0.012±0.001     0.012±0.001     0.013±0.001
+D3         0.012±0.000     0.013±0.001     0.014±0.001     0.014±0.001
+B1         0.010±0.001     0.011±0.000     0.011±0.001     0.012±0.001
+B2         0.010±0.001     0.011±0.000     0.012±0.001     0.012±0.001
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSHealthInsurance, hgb
+  2021: 0.0007±0.0001  per-seed signs +++
+  2022: 0.0007±0.0001  per-seed signs +++
+  2023: 0.0006±0.0001  per-seed signs +++
+
+
+== model lr (reported, not decisive) ==
+
+DPD by definition and year: ACSIncome, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.123±0.003     0.136±0.001     0.129±0.002     0.129±0.001
+D2         0.123±0.002     0.125±0.001     0.119±0.003     0.119±0.002
+D3         0.152±0.002     0.143±0.001     0.136±0.002     0.137±0.002
+B1         0.158±0.003     0.156±0.001     0.142±0.006     0.143±0.004
+B2         0.159±0.003     0.156±0.001     0.145±0.005     0.144±0.003
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncome, lr
+  2021: 0.0224±0.0009  per-seed signs +++
+  2022: 0.0221±0.0009  per-seed signs +++
+  2023: 0.0205±0.0010  per-seed signs +++
+
+DPD by definition and year: ACSEmployment, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.031±0.002     0.021±0.001     0.020±0.001     0.012±0.001
+D2         0.015±0.001     0.011±0.001     0.010±0.001     0.001±0.001
+D3         0.028±0.002     0.021±0.001     0.021±0.001     0.013±0.001
+B1         0.070±0.002     0.078±0.004     0.077±0.001     0.073±0.003
+B2         0.082±0.000     0.085±0.003     0.086±0.001     0.081±0.002
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSEmployment, lr
+  2021: -0.0029±0.0004  per-seed signs ---
+  2022: -0.0045±0.0007  per-seed signs ---
+  2023: -0.0043±0.0003  per-seed signs ---
+
+DPD by definition and year: ACSPublicCoverage, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.031±0.001     0.017±0.002     0.015±0.001     0.009±0.001
+D2         0.033±0.000     0.028±0.002     0.027±0.001     0.021±0.001
+D3         0.012±0.001     0.014±0.002     0.011±0.001     0.007±0.002
+B1         0.084±0.001     0.088±0.002     0.092±0.001     0.085±0.001
+B2         0.079±0.000     0.083±0.003     0.085±0.000     0.076±0.002
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSPublicCoverage, lr
+  2021: -0.0165±0.0007  per-seed signs ---
+  2022: -0.0152±0.0001  per-seed signs ---
+  2023: -0.0168±0.0006  per-seed signs ---
+
+DPD by definition and year: ACSTravelTime, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.080±0.001     0.070±0.003     0.060±0.003     0.069±0.002
+D2         0.085±0.000     0.073±0.002     0.070±0.002     0.078±0.002
+D3         0.087±0.000     0.071±0.003     0.058±0.003     0.067±0.003
+B1         0.038±0.003     0.035±0.002     0.052±0.003     0.054±0.002
+B2         0.037±0.002     0.035±0.002     0.048±0.003     0.049±0.002
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSTravelTime, lr
+  2021: 0.0061±0.0004  per-seed signs +++
+  2022: 0.0088±0.0004  per-seed signs +++
+  2023: 0.0088±0.0005  per-seed signs +++
+
+DPD by definition and year: ACSMobility, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.020±0.002     0.008±0.000     0.012±0.001     0.012±0.001
+D2         0.016±0.003     0.013±0.000     0.016±0.001     0.015±0.002
+D3         0.015±0.003     0.008±0.001     0.014±0.001     0.014±0.000
+B1         0.022±0.005     0.032±0.000     0.033±0.003     0.029±0.003
+B2         0.025±0.003     0.030±0.000     0.032±0.002     0.028±0.002
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSMobility, lr
+  2021: -0.0046±0.0013  per-seed signs ---
+  2022: -0.0060±0.0014  per-seed signs ---
+  2023: -0.0067±0.0015  per-seed signs ---
+
+DPD by definition and year: ACSIncomePovertyRatio, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.135±0.000     0.141±0.002     0.130±0.002     0.122±0.001
+D2         0.138±0.000     0.144±0.002     0.133±0.001     0.127±0.003
+D3         0.151±0.001     0.145±0.002     0.134±0.002     0.128±0.001
+B1         0.163±0.003     0.155±0.003     0.144±0.002     0.139±0.006
+B2         0.166±0.002     0.160±0.004     0.148±0.002     0.144±0.004
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncomePovertyRatio, lr
+  2021: 0.0126±0.0011  per-seed signs +++
+  2022: 0.0126±0.0009  per-seed signs +++
+  2023: 0.0102±0.0014  per-seed signs +++
+
+DPD by definition and year: ACSHealthInsurance, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.003±0.001     0.004±0.000     0.004±0.001     0.004±0.001
+D2         0.003±0.001     0.003±0.000     0.004±0.001     0.004±0.000
+D3         0.004±0.001     0.004±0.000     0.005±0.001     0.004±0.001
+B1         0.003±0.001     0.003±0.000     0.004±0.000     0.004±0.000
+B2         0.003±0.001     0.003±0.000     0.004±0.000     0.004±0.000
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSHealthInsurance, lr
+  2021: 0.0002±0.0001  per-seed signs +++
+  2022: 0.0002±0.0001  per-seed signs +++
+  2023: 0.0002±0.0001  per-seed signs +++
+
+
+Pre-registered hypotheses (model hgb, D1 vs D3)
+  ACSIncome: mean=+0.0218 signs=+++ pooled CI=[+0.0180, +0.0235] per-task condition=True; states with bootstrap CI excluding 0: 20 of 51
+  ACSEmployment: mean=-0.0031 signs=--- pooled CI=[-0.0058, -0.0003] per-task condition=False; states with bootstrap CI excluding 0: 2 of 51
+  ACSPublicCoverage: mean=-0.0212 signs=--- pooled CI=[-0.0231, -0.0182] per-task condition=True; states with bootstrap CI excluding 0: 17 of 51
+  ACSTravelTime: mean=+0.0047 signs=+++ pooled CI=[+0.0039, +0.0095] per-task condition=False; states with bootstrap CI excluding 0: 7 of 51
+  ACSMobility: mean=-0.0058 signs=--- pooled CI=[-0.0058, -0.0009] per-task condition=False; states with bootstrap CI excluding 0: 4 of 51
+  ACSIncomePovertyRatio: mean=+0.0113 signs=+++ pooled CI=[+0.0097, +0.0154] per-task condition=False; states with bootstrap CI excluding 0: 12 of 51
+  ACSHealthInsurance: mean=+0.0007 signs=+++ pooled CI=[+0.0004, +0.0009] per-task condition=False; states with bootstrap CI excluding 0: 4 of 51
+  H1 (generality: at least 4 of 7 tasks with per-task condition): NOT SUPPORTED
+  H2 (replication: ACSIncome > 0 and ACSPublicCoverage < 0, |mean| >= 0.02): SUPPORTED
+  H3 input ACSIncome: 51 states used, 0 excluded (group < 100), Spearman rho=+0.564
+  H3 input ACSPublicCoverage: 51 states used, 0 excluded (group < 100), Spearman rho=+0.259
+  H3 (mechanism: rho >= 0.3 on at least 2 tasks with per-task H1 condition): NOT SUPPORTED
+
+Information only, not a decision: share of D1 among Hispanic respondents, pooled, hgb
+  ACSIncome: 2019=0.6479  2021=0.1769  relative change=-72.7%
+  ACSEmployment: 2019=0.6497  2021=0.1851  relative change=-71.5%
+  ACSPublicCoverage: 2019=0.6333  2021=0.1726  relative change=-72.7%
+  ACSTravelTime: 2019=0.6554  2021=0.1766  relative change=-73.1%
+  ACSMobility: 2019=0.6414  2021=0.1984  relative change=-69.1%
+  ACSIncomePovertyRatio: 2019=0.6497  2021=0.1851  relative change=-71.5%
+  ACSHealthInsurance: 2019=0.6497  2021=0.1851  relative change=-71.5%
