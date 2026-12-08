@@ -1,0 +1,245 @@
+{
+  "config": {
+    "spec_version": 1,
+    "experiment": "e4",
+    "task": "ACSPublicCoverage",
+    "method": "to_hgb",
+    "seed": 3,
+    "train_year": 2019,
+    "eval_years": [
+      2019,
+      2022
+    ],
+    "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+    ],
+    "sample_cap": 20000,
+    "sample_seed": 1,
+    "train_frac": 0.7,
+    "threshold": 0.5,
+    "features": [
+      "AGEP",
+      "SCHL",
+      "MAR",
+      "SEX",
+      "DIS",
+      "ESP",
+      "CIT",
+      "MIG",
+      "MIL",
+      "ANC",
+      "NATIVITY",
+      "DEAR",
+      "DEYE",
+      "DREM",
+      "PINCP",
+      "ESR",
+      "ST",
+      "FER"
+    ],
+    "categorical": [
+      "SCHL",
+      "MAR",
+      "SEX",
+      "DIS",
+      "ESP",
+      "CIT",
+      "MIG",
+      "MIL",
+      "ANC",
+      "NATIVITY",
+      "DEAR",
+      "DEYE",
+      "DREM",
+      "ESR",
+      "ST",
+      "FER"
+    ],
+    "numeric": [
+      "AGEP",
+      "PINCP"
+    ],
+    "sensitive": "D1",
+    "groups": "e3",
+    "method_params": {
+      "val_frac": 0.2,
+      "constraint": "demographic_parity",
+      "predict_method": "predict_proba",
+      "underlying": "none_hgb trained on the remaining 80 percent of the 2019 train split",
+      "auc_source": "underlying scores"
+    },
+    "bootstrap": {
+      "n": 1000,
+      "seed": 0,
+      "run_seed": 3
+    }
+  },
+  "years": {
+    "2019": {
+      "n_test": 198005,
+      "n_pos": 57757,
+      "pos_rate_pred": 0.1847226080149491,
+      "groups": {
+        "M": {
+          "n": 1273,
+          "n_pos": 377,
+          "tpr": 0.2519893899204244,
+          "fpr": 0.03794642857142857,
+          "pred_pos_rate": 0.10133542812254517,
+          "obs_pos_rate": 0.29615082482325217
+        },
+        "W29": {
+          "n": 129068,
+          "n_pos": 34848,
+          "tpr": 0.5301595500459136,
+          "fpr": 0.06809594565909573,
+          "pred_pos_rate": 0.19285183004307807,
+          "obs_pos_rate": 0.26999721077261596
+        },
+        "D1": {
+          "n": 146474,
+          "n_pos": 39780,
+          "tpr": 0.5101558572146807,
+          "fpr": 0.06657356552383452,
+          "pred_pos_rate": 0.18704343432964213,
+          "obs_pos_rate": 0.2715840353919467
+        },
+        "D3": {
+          "n": 130143,
+          "n_pos": 35161,
+          "tpr": 0.5275731634481385,
+          "fpr": 0.06786549030342591,
+          "pred_pos_rate": 0.19206565086097602,
+          "obs_pos_rate": 0.27017204152355484
+        }
+      },
+      "dpd": {
+        "D1": 0.00891764596923772,
+        "D3": 0.02142523354347875
+      },
+      "tpr_gap_M_W29": -0.27817016012548923
+    },
+    "2022": {
+      "n_test": 195201,
+      "n_pos": 64291,
+      "pos_rate_pred": 0.18451749734888653,
+      "groups": {
+        "M": {
+          "n": 1361,
+          "n_pos": 486,
+          "tpr": 0.2139917695473251,
+          "fpr": 0.025142857142857144,
+          "pred_pos_rate": 0.09257898603967671,
+          "obs_pos_rate": 0.3570903747244673
+        },
+        "W29": {
+          "n": 118953,
+          "n_pos": 36132,
+          "tpr": 0.49197387357467065,
+          "fpr": 0.06777266635273663,
+          "pred_pos_rate": 0.19662387665716713,
+          "obs_pos_rate": 0.3037502206753928
+        },
+        "D1": {
+          "n": 125226,
+          "n_pos": 38308,
+          "tpr": 0.48162263756917617,
+          "fpr": 0.06725879564647139,
+          "pred_pos_rate": 0.1940172168718956,
+          "obs_pos_rate": 0.30591091306917095
+        },
+        "D3": {
+          "n": 120138,
+          "n_pos": 36567,
+          "tpr": 0.4886372959225531,
+          "fpr": 0.06739179859042012,
+          "pred_pos_rate": 0.19560838369208744,
+          "obs_pos_rate": 0.3043749687858962
+        }
+      },
+      "dpd": {
+        "D1": 0.026500246525343274,
+        "D3": 0.028841800954920005
+      },
+      "tpr_gap_M_W29": -0.2779821040273456
+    }
+  },
+  "changes": {
+    "tpr_gap_M_W29_2022": -0.2779821040273456,
+    "dpd_change_D3": 0.007416567411441255,
+    "E_D1_2022": 0.017582600556105554
+  },
+  "bootstrap": {
+    "n_boot": 1000,
+    "seed": 0,
+    "point": {
+      "tpr_gap_M_W29_2022": -0.2779821040273456,
+      "dpd_change_D3": 0.007416567411441255,
+      "E_D1_2022": 0.017582600556105554
+    },
+    "ci95": {
+      "tpr_gap_M_W29_2022": [
+        -0.31461218755633746,
+        -0.24045071763210002
+      ],
+      "dpd_change_D3": [
+        0.001928062199398687,
+        0.012433616113668491
+      ],
+      "E_D1_2022": [
+        0.012313847480152398,
+        0.023197730138384203
+      ]
+    }
+  }
+}
