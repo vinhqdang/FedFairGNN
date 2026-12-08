@@ -1,0 +1,184 @@
+{
+  "config": {
+    "spec_version": 1,
+    "experiment": "e2",
+    "task": "ACSPublicCoverage",
+    "method": "to_hgb",
+    "seed": 2,
+    "train_year": 2019,
+    "eval_years": [
+      2019,
+      2021,
+      2022,
+      2023
+    ],
+    "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+    ],
+    "sample_cap": 20000,
+    "sample_seed": 0,
+    "train_frac": 0.7,
+    "threshold": 0.5,
+    "features": [
+      "AGEP",
+      "SCHL",
+      "MAR",
+      "SEX",
+      "DIS",
+      "ESP",
+      "CIT",
+      "MIG",
+      "MIL",
+      "ANC",
+      "NATIVITY",
+      "DEAR",
+      "DEYE",
+      "DREM",
+      "PINCP",
+      "ESR",
+      "ST",
+      "FER"
+    ],
+    "categorical": [
+      "SCHL",
+      "MAR",
+      "SEX",
+      "DIS",
+      "ESP",
+      "CIT",
+      "MIG",
+      "MIL",
+      "ANC",
+      "NATIVITY",
+      "DEAR",
+      "DEYE",
+      "DREM",
+      "ESR",
+      "ST",
+      "FER"
+    ],
+    "numeric": [
+      "AGEP",
+      "PINCP"
+    ],
+    "sensitive": "D1",
+    "method_params": {
+      "val_frac": 0.2,
+      "constraint": "demographic_parity",
+      "predict_method": "predict_proba",
+      "underlying": "none_hgb trained on the remaining 80 percent of the 2019 train split",
+      "auc_source": "underlying scores"
+    },
+    "bootstrap": null
+  },
+  "auc_source": "underlying_none_hgb_scores",
+  "years": {
+    "2019": {
+      "n_test": 198005,
+      "auc": 0.8317268367351722,
+      "acc": 0.8020807555364764,
+      "pos_rate_pred": 0.18613671371935053,
+      "dpd": {
+        "D1": 0.00289555667863875,
+        "D2": 0.006676263152270739,
+        "D3": 0.013091478290528952
+      }
+    },
+    "2021": {
+      "n_test": 196099,
+      "auc": 0.8132492799067534,
+      "acc": 0.7778010086741901,
+      "pos_rate_pred": 0.1888586887235529,
+      "dpd": {
+        "D1": 0.021228465197785623,
+        "D2": 0.002670446617352412,
+        "D3": 0.022741058695263938
+      }
+    },
+    "2022": {
+      "n_test": 195201,
+      "auc": 0.8108234938401387,
+      "acc": 0.7705493312021967,
+      "pos_rate_pred": 0.18908202314537323,
+      "dpd": {
+        "D1": 0.022922913177995274,
+        "D2": 0.004759392709954069,
+        "D3": 0.024878714596793028
+      }
+    },
+    "2023": {
+      "n_test": 191086,
+      "auc": 0.8054317214038293,
+      "acc": 0.7645144071255874,
+      "pos_rate_pred": 0.18999298745067666,
+      "dpd": {
+        "D1": 0.026016298467719634,
+        "D2": 0.009616625375915816,
+        "D3": 0.026312183159438757
+      }
+    }
+  },
+  "delta": {
+    "2019": 0.0,
+    "2021": 0.008683328114411887,
+    "2022": 0.008240120193092448,
+    "2023": 0.00990003692017108
+  },
+  "excess": {
+    "2019": 0.0,
+    "2021": 0.018332908519146873,
+    "2022": 0.020027356499356525,
+    "2023": 0.023120741789080884
+  },
+  "bootstrap": null
+}
