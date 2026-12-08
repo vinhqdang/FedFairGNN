@@ -1,0 +1,166 @@
+{
+  "config": {
+    "spec_version": 1,
+    "experiment": "e2",
+    "task": "ACSIncome",
+    "method": "to_hgb",
+    "seed": 2,
+    "train_year": 2019,
+    "eval_years": [
+      2019,
+      2021,
+      2022,
+      2023
+    ],
+    "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+    ],
+    "sample_cap": 20000,
+    "sample_seed": 0,
+    "train_frac": 0.7,
+    "threshold": 0.5,
+    "features": [
+      "AGEP",
+      "COW",
+      "SCHL",
+      "MAR",
+      "OCCP",
+      "POBP",
+      "RELP",
+      "WKHP",
+      "SEX"
+    ],
+    "categorical": [
+      "COW",
+      "SCHL",
+      "MAR",
+      "OCCP",
+      "POBP",
+      "RELP",
+      "SEX"
+    ],
+    "numeric": [
+      "AGEP",
+      "WKHP"
+    ],
+    "sensitive": "D1",
+    "method_params": {
+      "val_frac": 0.2,
+      "constraint": "demographic_parity",
+      "predict_method": "predict_proba",
+      "underlying": "none_hgb trained on the remaining 80 percent of the 2019 train split",
+      "auc_source": "underlying scores"
+    },
+    "bootstrap": null
+  },
+  "auc_source": "underlying_none_hgb_scores",
+  "years": {
+    "2019": {
+      "n_test": 230860,
+      "auc": 0.8864776584093061,
+      "acc": 0.8011175604262324,
+      "pos_rate_pred": 0.37588148661526466,
+      "dpd": {
+        "D1": 0.0034795359707014417,
+        "D2": 0.002209410703192971,
+        "D3": 0.054389524910582354
+      }
+    },
+    "2021": {
+      "n_test": 229141,
+      "auc": 0.8832379510585096,
+      "acc": 0.7929615389650914,
+      "pos_rate_pred": 0.3962407425995348,
+      "dpd": {
+        "D1": 0.007880445060205965,
+        "D2": 0.009550972210131847,
+        "D3": 0.022667219799857863
+      }
+    },
+    "2022": {
+      "n_test": 232362,
+      "auc": 0.8837182059197483,
+      "acc": 0.7919065940213976,
+      "pos_rate_pred": 0.3988733097494427,
+      "dpd": {
+        "D1": 0.0021336435294215805,
+        "D2": 0.005467531874652765,
+        "D3": 0.018674554521374898
+      }
+    },
+    "2023": {
+      "n_test": 233372,
+      "auc": 0.8839509883603134,
+      "acc": 0.7864139656856863,
+      "pos_rate_pred": 0.39800404504396414,
+      "dpd": {
+        "D1": 0.0012992952041006034,
+        "D2": 0.001062677941756185,
+        "D3": 0.016555261064442384
+      }
+    }
+  },
+  "delta": {
+    "2019": 0.0,
+    "2021": 0.036123214200229015,
+    "2022": 0.034369077947927595,
+    "2023": 0.03565402307953913
+  },
+  "excess": {
+    "2019": 0.0,
+    "2021": 0.004400909089504523,
+    "2022": -0.0013458924412798612,
+    "2023": -0.0021802407666008383
+  },
+  "bootstrap": null
+}
