@@ -29,6 +29,7 @@ def pending_jobs(out_dir, exp):
             for seed in SEEDS:
                 if not is_done(result_path(out_dir, task, model, seed), make_config(task, model, seed, exp)):
                     jobs.append((task, model, seed))
+    jobs.sort(key=lambda job: job[1] != "hgb")
     return jobs
 
 
