@@ -1,5 +1,6 @@
 """Experiment settings. E0 is the premise experiment, E1 checks how general its coding effect is,
-E3 applies the approximate 2029 White coding to ACS data and measures the MENA group.
+E3 applies the approximate 2029 White coding to ACS data and measures the MENA group. E4 tests two E2/E3
+observations on fresh data: years 2019 and 2022, sample seed 1, seeds 3..5.
 
 E0 is the default everywhere, and every E0 setting stays as it was. E1 changes the states, the tasks,
 the sample cap, the directories and the input rule for race and Hispanic origin. E3 changes the years,
@@ -59,6 +60,12 @@ E3_TASKS = ("ACSIncome", "ACSPublicCoverage", "ACSIncomePovertyRatio")
 E3_EXTRA_COLUMNS = ("ANC1P", "ANC2P", "POBP")
 E3_CATEGORICAL = {task: E1_CATEGORICAL[task] for task in E3_TASKS}
 
+E4_YEARS = (2019, 2022)
+E4_TASKS = ("ACSIncome", "ACSPublicCoverage")
+E4_EXTRA_COLUMNS = ("ANC1P", "ANC2P", "POBP")
+E4_SAMPLE_SEED = 1
+E4_CATEGORICAL = {task: E1_CATEGORICAL[task] for task in E4_TASKS}
+
 
 @dataclass
 class Experiment:
@@ -73,6 +80,7 @@ class Experiment:
     per_state: bool
     years: tuple = YEARS
     extra_columns: tuple = ()
+    sample_seed: int = 0
 
     def excludes_input(self, column):
         """True for columns that are never model inputs. Group columns are kept only for definitions."""
@@ -97,7 +105,13 @@ E3 = Experiment(
     years=E3_YEARS, extra_columns=E3_EXTRA_COLUMNS,
 )
 
-EXPERIMENTS = {"e0": E0, "e1": E1, "e3": E3}
+E4 = Experiment(
+    name="e4", states=E1_STATES, tasks=E4_TASKS, categorical=E4_CATEGORICAL, sample_cap=20000,
+    processed_dir="processed_e4", results_dir=ROOT / "results" / "e4", race_rule="prefix", per_state=False,
+    years=E4_YEARS, extra_columns=E4_EXTRA_COLUMNS, sample_seed=E4_SAMPLE_SEED,
+)
+
+EXPERIMENTS = {"e0": E0, "e1": E1, "e3": E3, "e4": E4}
 
 
 def get_experiment(name):

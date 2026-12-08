@@ -35,3 +35,11 @@ hypotheses supported here.
 
 TPR, FPR, predicted and observed positive rates for M, W29, D1 and D3 in both tasks; the same for ACSIncome under H10's
 measure; group sizes.
+
+## Clarifications fixed before the E4 grid
+
+- H10 group counts (>= 1,000 persons and >= 200 positives in M) are counted on the 2022 test split, in every seed.
+- H11: |seed mean of the to_hgb change| - |seed mean of the none_hgb change| >= 0.01.
+- Bootstrap intervals come from the seed-3 run, with bootstrap random seed 0 as in E0-E3.
+- A smoke run of none_hgb on ACSPublicCoverage (seed 3) was made during implementation to check the pipeline; its
+  output is outside results/e4 and is not used.

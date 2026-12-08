@@ -149,7 +149,7 @@ def prepare(root, exp=E0):
             print(f"[data] {year} {state}: {len(df)} raw rows, building {', '.join(missing)}", flush=True)
             for task in missing:
                 frame = task_frame(df, task, exp)
-                out = sample_rows(frame, cap=exp.sample_cap)
+                out = sample_rows(frame, cap=exp.sample_cap, seed=exp.sample_seed)
                 write_csv_atomic(out, processed_path(root, task, year, state, exp))
                 absent = absent_features(df, task)
                 append_manifest(root, exp, {
@@ -170,7 +170,7 @@ def prepare(root, exp=E0):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="data")
-    ap.add_argument("--exp", default="e0", choices=("e0", "e1", "e3"))
+    ap.add_argument("--exp", default="e0", choices=("e0", "e1", "e3", "e4"))
     args = ap.parse_args(argv)
     n = prepare(args.root, get_experiment(args.exp))
     print(f"processed files: {n}", flush=True)
