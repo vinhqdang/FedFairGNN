@@ -1,0 +1,1083 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{times}
+\usepackage{fvextra}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\title{Supplementary Material\\[4pt]\large Same Model, Different Gap: How Changes in U.S. Race Coding Shift Fairness Audits and Hide a Group}
+\author{Anonymous submission}
+\date{}
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Data, harmonisation and models}
+\begin{itemize}
+\item Source: ACS 1-year person PUMS files 2019, 2021, 2022, 2023 (no standard 1-year file for 2020), downloaded
+per state with folktables; DC downloaded directly from the Census Bureau site because folktables does not list it.
+\item Tasks and filters: folktables 0.0.12 definitions of ACSIncome, ACSEmployment, ACSPublicCoverage, ACSTravelTime,
+ACSMobility, ACSIncomePovertyRatio, ACSHealthInsurance, applied through their own preprocessing and target functions.
+\item Inputs: the folktables feature list of each task minus every race and Hispanic-origin variable (HISP and all
+columns starting with RAC). The detailed ancestry codes ANC1P and ANC2P are never inputs. The ancestry recode ANC and
+place of birth POBP stay inputs where folktables uses them.
+\item Harmonisation: RELSHIPP (2019 onward) is read as RELP; the 2023 state column STATE is read as ST; JWTRNS is read
+as JWTR. Occupation codes (OCCP) use the 2018 revision in all years used. Travel-time PUMA codes change to the 2020
+geography from the 2022 files; only 2021 values enter the travel-time hypotheses.
+\item Sampling: at most 20,000 persons per task, state and year after the task filter (E0: 50,000 on 10 states),
+sample seed 0 (E4: sample seed 1); 70/30 train/test split per state and year with the run seed. Survey weights are not
+used.
+\item Models: scikit-learn HistGradientBoostingClassifier with default settings; logistic regression (max\_iter 2000)
+on one-hot categorical and standardised numeric features fitted on 2019 training data. Interventions: Fairlearn 0.15
+ExponentiatedGradient with DemographicParity(difference\_bound=0.01) on the logistic-regression pipeline;
+Kamiran--Calders reweighing on HGB; ThresholdOptimizer (demographic parity, prefit HGB on 80\% of the 2019 training
+data, thresholds fitted on the other 20\%, group read in the deployment year).
+\item Group definitions: D1 RAC1P=1; D2 RACWHT=1; D3 RAC1P=1 and HISP=1; B1 RAC1P=2; B2 RACBLK=1;
+M: ANC1P or ANC2P in \{400, 402, 404, 406, 411, 416, 417, 419, 421, 423, 425, 427, 429, 435, 442, 465, 483, 484, 495,
+496, 499\}; M+ adds 431 (Armenian) and 434 (Turkish); W29 = D3 and not M.
+\item Compute: CPU only. One national HGB run takes about 1--3 minutes.
+\end{itemize}
+\section{Pre-specified experiment documents}
+The documents below were committed to the project repository before the corresponding runs. They are reproduced verbatim (Markdown source).
+\subsection{E0 premise}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true]
+# Step 2: premise experiment (E0)
+
+Question: for a fixed model trained on ACS 2019 (old race coding), how much does the measured racial DPD change in
+2021-2023 because of the 2020 race recoding, as opposed to real change? If the coding effect is small, the project
+stops here.
+
+## Data
+
+- folktables tasks ACSIncome, ACSEmployment, ACSPublicCoverage; ACS PUMS 1-year person files for 2019, 2021, 2022,
+  2023 (2020 has no standard 1-year release). States: CA TX FL NY PA IL OH GA NC MI.
+- Task filters and labels as defined by folktables. RELSHIPP is renamed RELP where needed (2019 onward use the same
+  RELSHIPP code list, so train and test years are consistent).
+- Inputs: the folktables feature list of each task minus every race and ethnicity variable (RAC1P and anything
+  derived from race or Hispanic origin). SEX stays an input where the task has it.
+- Kept for group definitions only: RAC1P, RACWHT, RACBLK, HISP.
+- Per (task, state, year): fixed random sample of at most 50,000 persons (sample seed 0). Split 70/30 train/test
+  with split seed = run seed. Only the 2019 train split is used for training.
+
+## Group definitions (all computed on the same people)
+
+- D1 White alone: RAC1P == 1.
+- D2 White alone or in combination: RACWHT == 1.
+- D3 non-Hispanic White alone: RAC1P == 1 and HISP == 1.
+- Secondary: B1 Black alone (RAC1P == 2) and B2 Black alone or in combination (RACBLK == 1), each against the rest.
+DPD_y(D) = |P(yhat = 1 | in D) - P(yhat = 1 | not in D)| on the pooled test split of year y, threshold 0.5.
+
+## Models
+
+- `hgb` (primary): sklearn HistGradientBoostingClassifier, default settings, random_state = seed.
+- `lr`: logistic regression on one-hot categorical and standardised numeric features (folktables categorical columns
+  one-hot, statistics from the 2019 train split).
+- Seeds 0, 1, 2. No fairness constraint.
+
+## Measurements
+
+For each task, model, seed and y in {2019, 2021, 2022, 2023}:
+- AUC, accuracy, positive rate; group shares; DPD_y(D1), DPD_y(D2), DPD_y(D3), DPD_y(B1), DPD_y(B2);
+- coding effect (difference in differences, D3 as the reference least affected by the recoding of Hispanic
+  respondents): Delta(y) = [DPD_y(D1) - DPD_2019(D1)] - [DPD_y(D3) - DPD_2019(D3)];
+- definition spread: S_y = max over {D1, D2, D3} of DPD_y - min over {D1, D2, D3} of DPD_y, and S_y - S_2019;
+- a 95% bootstrap interval (1,000 resamples of test persons within year, seed 0 run only) for Delta(2021).
+
+## Decision rule (fixed before running)
+
+Primary model hgb. The premise holds if, on at least 2 of the 3 tasks, both:
+1. some y in {2021, 2022, 2023} has |mean over seeds of Delta(y)| >= 0.02 with the same sign in all seeds, and
+2. the bootstrap interval of Delta(2021) excludes 0.
+
+Reported for lr and for the Black definitions as well, but only hgb with D1 vs D3 decides. As a sanity check, the
+share of D1 among Hispanic respondents must fall sharply from 2019 to 2021 (as in Starr and Pao); if it does not, the
+data pipeline is wrong and no conclusion is drawn.
+
+## Clarifications fixed before the full grid (after implementation and one smoke run)
+
+- ANC (ancestry) and POBP (place of birth) stay as inputs, as in the folktables tasks: they are not race or Hispanic
+  origin codes, and deployed models built on folktables use them. ST stays an input for ACSPublicCoverage.
+- ACSEmployment uses the folktables 0.0.12 definition as installed (no age filter).
+- Models are unweighted (PWGTP not used); missing values are filled with -1, as in folktables.
+- Sanity check: the share of D1 among Hispanic respondents must fall by at least 25% (relative) from 2019 to 2021;
+  otherwise the summary prints PREMISE NOT ASSESSED.
+- The 2023 person files name the state column STATE; it is renamed ST.
+\end{Verbatim}
+\subsection{E1 generality}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true]
+# Step 3 (E1): how general is the coding effect?
+
+E0 found a coding effect of +0.033 (ACSIncome) and -0.031 (ACSPublicCoverage) on 10 large states. E1 asks whether the
+effect holds across all states and across the other folktables tasks, and whether its size follows the share of
+Hispanic residents (the group the 2020 recoding acted on).
+
+## Changes from E0 (everything else as in 02_premise_experiment.md, including the clarifications)
+
+- States: all 50 states and DC (folktables state list including PR is not used; PR is excluded).
+- Tasks: ACSIncome, ACSEmployment, ACSPublicCoverage, ACSTravelTime, ACSMobility, ACSIncomePovertyRatio,
+  ACSHealthInsurance (7 tasks). Race and Hispanic-origin variables are removed from the inputs of every task,
+  including the RAC* indicator columns of ACSHealthInsurance.
+- Per (task, state, year): at most 20,000 persons (sample seed 0). Models trained on the pooled 2019 train split of all
+  states. Models hgb and lr, seeds 0..2.
+- Bootstrap (seed 0 only, 1,000 resamples) for the pooled Delta(2021) of each task, and per state for Delta(2021).
+- Results in results/e1; E0 results are kept as they are.
+
+## Measurements
+
+Per task, model, seed: everything E0 reports, pooled over all states. Per state (pooled test split of that state):
+DPD for D1 and D3 in 2019 and 2021-2023, Delta(y), share of Hispanic respondents, share of D1 among Hispanic
+respondents in 2019 and 2021.
+
+## Pre-registered expectations (fixed before running; hgb, D1 vs D3)
+
+H1 (generality across tasks): on at least 4 of the 7 tasks, the pooled Delta(2021) has |seed mean| >= 0.02, the same
+sign in all seeds, and a bootstrap interval excluding 0.
+H2 (replication): ACSIncome Delta(2021) > 0 and ACSPublicCoverage Delta(2021) < 0, each with |seed mean| >= 0.02.
+H3 (mechanism): across the 51 states, the Spearman correlation between the Hispanic share of the state (2019 test
+split) and |Delta(2021)| is at least 0.3 on at least 2 of the tasks for which H1 holds. States whose D1 or D3 group
+has fewer than 100 test persons in either year are excluded from H3 for that task.
+
+Each hypothesis is reported as supported or not; none of them stops the project, because E0 already passed. A failure
+of H2 would mean E0 does not replicate at national scale and would be reported as such before going further.
+
+## Notes fixed before the full E1 grid
+
+- ACSTravelTime uses PUMA and POWPUMA; from the 2022 files these are 2020-based PUMA codes, so the same code can mean a
+  different area. H1 and H3 use Delta(2021) only, which is not affected; 2022-2023 values of ACSTravelTime are
+  reported with this caveat.
+- JWTR is read from JWTRNS (same codes); DC is downloaded directly from the Census site because folktables rejects it.
+- H3 excludes a state if any seed has fewer than 100 test persons in D1 or D3 in 2019 or 2021.
+\end{Verbatim}
+\subsection{E2 interventions}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true]
+# Step 4 (E2): do fairness constraints fitted under the old coding survive the new coding?
+
+A model is made fair with respect to White alone (D1) on ACS 2019, i.e. under the old race coding, and then deployed
+on 2021-2023, where D1 means something else. E2 measures how far the constrained model's measured gap moves away from
+the level it was fitted to, and how much of that move is due to the recoding.
+
+## Setting
+
+- Data: as E1 (51 jurisdictions, cap 20,000 per task, state and year), tasks ACSIncome and ACSPublicCoverage (the two
+  E0 tasks with a coding effect) plus every other task for which E1 H1 holds.
+- Train on the 2019 train split; a 2019 validation split (20% of the 2019 train split, seed = run seed) is used only
+  for the post-processing method. Seeds 0..2.
+- Methods (fairlearn 0.15):
+  - `none_lr`, `none_hgb`: unconstrained (as E0/E1).
+  - `eg_lr`: ExponentiatedGradient(LogisticRegression, DemographicParity(difference_bound = 0.01)), sensitive feature
+    D1 in 2019.
+  - `rw_hgb`: reweighing (Kamiran and Calders: weight = P(group) P(label) / P(group, label), computed on the 2019 train
+    split with D1) and HistGradientBoostingClassifier with those sample weights.
+  - `to_hgb`: ThresholdOptimizer(constraints = "demographic_parity", prefit = True) on `none_hgb` scores, fitted on
+    the 2019 validation split with D1; at test time the group used for the threshold is D1 as recorded in the test year
+    (new coding from 2021), which is what a deployed system would read.
+- Race and Hispanic-origin variables are never model inputs (sensitive features are passed only to fairlearn).
+
+## Measurements
+
+Per task, method, seed, year: AUC, accuracy, DPD under D1, D2, D3; Delta(y) as in E0 (D1 vs D3); constraint
+excess E(y) = DPD_y(D1) - DPD_2019(D1); for seed 0 a bootstrap interval (1,000 resamples) of Delta(2021).
+
+## Pre-registered hypotheses (fixed before running)
+
+H4 (constraints break under recoding): for `eg_lr`, on at least 2 of the tasks, DPD_2021(D1) - DPD_2019(D1) has
+|seed mean| >= 0.02 with the same sign in all seeds, and Delta(2021) has a bootstrap interval excluding 0.
+H5 (the coding effect is not removed by constraints): for each constrained method, the pooled |Delta(2021)| (seed mean)
+is at least half of the |Delta(2021)| of the unconstrained model of the same family, on at least 2 tasks.
+H6 (post-processing is the most exposed): on at least 2 tasks, |E(2021)| of `to_hgb` is larger than that of
+`rw_hgb` and of `eg_lr` (seed means).
+
+Each hypothesis is reported as supported or not. If H4 and H5 both fail, the constraint part is dropped from the paper
+and reported as a negative result.
+
+## Clarifications fixed before running E2
+
+- `eg_lr` wraps the full E0/E1 LR pipeline (one-hot plus scaling, refit inside each EG iteration), because fairlearn
+  rejects the sparse one-hot matrix. Accuracy and DPD of `eg_lr` threshold its mixture probability at 0.5.
+- `to_hgb` predictions are drawn once per run with random_state = seed; the bootstrap resamples those predictions.
+- H5 is supported only if it holds for every one of the three constrained methods ("for each constrained method").
+- H4 uses E(2021) for the size and sign condition and the Delta(2021) interval for the coding condition.
+\end{Verbatim}
+\subsection{E3 2029 coding}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true]
+# Step 5 (E3): what would the 2029 coding (SPD 15 revision) do to fairness audits?
+
+Under the 2024 revision of OMB SPD 15 (full compliance by 28 March 2029), race and ethnicity are asked in one combined
+question, Hispanic or Latino is one of the categories, and Middle Eastern or North African (MENA) is a new minimum
+category removed from the definition of White. E3 applies an approximation of the new White category to current ACS
+data and measures (a) how the White-versus-rest gap of a fixed model changes, and (b) how large the model's gap is for
+the MENA group, which the current coding folds into White.
+
+## Data and models
+
+- As E1 (all 50 states and DC, folktables filters, cap 20,000 per task, state and year, sample seed 0, split seed =
+  run seed), for years 2019 and 2023 and tasks ACSIncome, ACSPublicCoverage, ACSIncomePovertyRatio. The extra columns
+  ANC1P, ANC2P and POBP are kept for group definitions; the sample rows are the same as in E1 because sampling depends
+  only on the filtered rows and the sample seed.
+- Models: hgb trained on the pooled 2019 train split exactly as in E1 (same inputs: no race or Hispanic variables;
+  ANC1P and ANC2P are not inputs; POBP stays an input where folktables has it). Seeds 0..2. Evaluation on the 2023 test
+  split (2019 reported for reference).
+
+## Group definitions (computed on 2023 test persons)
+
+- MENA ancestry codes (ANC1P/ANC2P, PUMS data dictionary 2019 and 2023): 400 Algerian, 402 Egyptian, 404 Libyan,
+  406 Moroccan, 411 North African, 416 Iranian, 417 Iraqi, 419 Israeli, 421 Jordanian, 423 Kuwaiti, 425 Lebanese,
+  427 Saudi Arabian, 429 Syrian, 435 Yemeni, 442 Kurdish, 465 Palestinian, 483 Assyrian, 484 Chaldean, 495 Arab,
+  496 Arabic, 499 Other Arab. Sensitivity set MENA+ adds 431 Armenian and 434 Turkish.
+- M (MENA, primary): ANC1P or ANC2P in the MENA list, any race. M+ uses MENA+.
+- D1 White alone (current coding): RAC1P == 1.
+- D3 non-Hispanic White alone: RAC1P == 1 and HISP == 1.
+- W29 (approximate 2029 White alone): RAC1P == 1 and HISP == 1 and not M. Assumption: under the combined question,
+  Hispanic respondents and respondents of MENA ancestry do not report White alone. Respondents of MENA ancestry who
+  would still choose White only are a known source of error; the variant W29b uses only ANC1P to define M.
+
+## Measurements (per task and seed; bootstrap 1,000 resamples of 2023 test persons for seed 0)
+
+- DPD for D1, D3, W29, W29b (each group against everyone else).
+- 2029 effect C29 = DPD(W29) - DPD(D1), split into a Hispanic part DPD(D3) - DPD(D1) and a MENA part
+  DPD(W29) - DPD(D3).
+- MENA gap G = P(yhat = 1 | M) - P(yhat = 1 | W29) (signed), and the same for M+; also base rates
+  P(y = 1 | M) and P(y = 1 | W29), and the group sizes.
+- Share of M within D1 (how much of current "White alone" is of MENA ancestry).
+
+## Pre-registered hypotheses (fixed before running; hgb)
+
+H7 (the 2029 coding moves the White gap): on at least 1 of the 3 tasks, |seed mean of C29| >= 0.02, same sign in all
+seeds, bootstrap interval excluding 0.
+H8 (the current coding hides a MENA gap): on at least 1 of the 3 tasks, |seed mean of G| >= 0.05, same sign in all
+seeds, bootstrap interval excluding 0, with at least 1,000 test persons in M.
+H9 (the MENA part is not negligible): on at least 1 task, |seed mean of DPD(W29) - DPD(D3)| >= 0.005 with a bootstrap
+interval excluding 0.
+
+Each hypothesis is reported as supported or not. Results for M+ and W29b are reported as sensitivity analyses only.
+
+## Clarifications fixed before running E3
+
+- G+ compares M+ with W29+ = D3 and not M+ (the White-alone comparison group excludes the wider MENA set).
+- W29b excludes from D3 only persons whose first ancestry ANC1P is in the MENA list.
+- H9 has no same-sign condition (only size and a bootstrap interval excluding 0), as written.
+- The folktables ancestry recode ANC (single, multiple, unclassified, not reported) stays an input where the task has
+  it, as in E1; the detailed codes ANC1P and ANC2P are never inputs.
+- Only hgb is run. Bootstraps are also reported for C29b and G+ (information only).
+\end{Verbatim}
+\subsection{E4 confirmatory}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true]
+# Step 6 (E4): confirmatory test of two exploratory observations
+
+Two observations from E2 and E3 were not covered by a pre-registered hypothesis. E4 tests them on fresh data and fresh
+seeds, with hypotheses fixed here before any E4 run. E0-E3 results are not used to tune anything below.
+
+## Fresh data and seeds
+
+- Same pipeline as E3 (all 50 states and DC, folktables filters, race and Hispanic variables never inputs, ANC1P and
+  ANC2P never inputs), tasks ACSIncome and ACSPublicCoverage.
+- New sample: sample seed 1 (E0-E3 used 0), cap 20,000 per task, state and year.
+- Training year 2019 (train split), evaluation year 2022 (E3 used 2023, E2 reported 2021 for its hypotheses).
+- Seeds 3, 4, 5 (E0-E3 used 0, 1, 2). Bootstrap: 1,000 resamples of 2022 test persons (and of 2019 test persons where
+  a change from 2019 is involved, resampled independently), seed 3 run only.
+- Models: none_hgb and to_hgb exactly as in E2 (ThresholdOptimizer, demographic parity, fitted on a 20% validation
+  part of the 2019 train split with D1; group read in the deployment year).
+- Groups as E3: D1, D3, M (ANC1P or ANC2P in the MENA list), W29 = D3 and not M.
+
+## Hypotheses (fixed before running)
+
+H10 (MENA under-prediction, ACSPublicCoverage, none_hgb): the true-positive-rate gap
+TPR(M) - TPR(W29) in 2022 is <= -0.10 (seed mean), negative in all seeds, with a bootstrap interval below 0, and M
+has at least 1,000 test persons and at least 200 positive test persons in every seed.
+
+H11 (post-processing moves another definition, ACSIncome, to_hgb): DPD_2022(D3) - DPD_2019(D3) has |seed mean| >= 0.02,
+the same sign in all seeds and a bootstrap interval excluding 0; and its absolute value exceeds that of none_hgb by at
+least 0.01 (seed means).
+
+H12 (post-processing loses its fitted level, ACSPublicCoverage, to_hgb): E(2022) = DPD_2022(D1) - DPD_2019(D1) has seed
+mean >= 0.015, positive in all seeds, with a bootstrap interval above 0.
+
+Each hypothesis is reported as supported or not; the paper reports E2/E3 observations as confirmed only for the
+hypotheses supported here.
+
+## Also reported (information only)
+
+TPR, FPR, predicted and observed positive rates for M, W29, D1 and D3 in both tasks; the same for ACSIncome under H10's
+measure; group sizes.
+
+## Clarifications fixed before the E4 grid
+
+- H10 group counts (>= 1,000 persons and >= 200 positives in M) are counted on the 2022 test split, in every seed.
+- H11: |seed mean of the to_hgb change| - |seed mean of the none_hgb change| >= 0.01.
+- Bootstrap intervals come from the seed-3 run, with bootstrap random seed 0 as in E0-E3.
+- A smoke run of none_hgb on ACSPublicCoverage (seed 3) was made during implementation to check the pipeline; its
+  output is outside results/e4 and is not used.
+\end{Verbatim}
+\section{Full result summaries}
+Outputs of the summary scripts, verbatim.
+\subsection{E0}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true]
+Premise experiment E0 summary (18 runs, out=results/e0)
+
+DPD by definition and year: ACSIncome, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.118±0.002     0.140±0.001     0.131±0.003     0.129±0.002
+D2         0.116±0.002     0.123±0.002     0.115±0.002     0.111±0.001
+D3         0.161±0.001     0.150±0.001     0.140±0.003     0.140±0.001
+B1         0.152±0.003     0.143±0.002     0.132±0.003     0.128±0.002
+B2         0.154±0.004     0.143±0.001     0.133±0.002     0.130±0.001
+
+DPD by definition and year: ACSEmployment, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.007±0.002     0.013±0.003     0.014±0.002     0.020±0.000
+D2         0.008±0.002     0.018±0.004     0.020±0.002     0.025±0.000
+D3         0.002±0.002     0.012±0.003     0.014±0.002     0.021±0.001
+B1         0.048±0.003     0.054±0.003     0.049±0.004     0.049±0.003
+B2         0.062±0.003     0.064±0.003     0.059±0.005     0.059±0.002
+
+DPD by definition and year: ACSPublicCoverage, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.047±0.002     0.017±0.001     0.007±0.002     0.005±0.002
+D2         0.050±0.003     0.041±0.001     0.030±0.003     0.033±0.001
+D3         0.010±0.001     0.011±0.001     0.002±0.001     0.003±0.002
+B1         0.127±0.003     0.117±0.002     0.113±0.004     0.118±0.005
+B2         0.120±0.004     0.111±0.003     0.106±0.003     0.108±0.005
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncome, hgb
+  2021: 0.0325±0.0009  per-seed signs +++
+  2022: 0.0333±0.0007  per-seed signs +++
+  2023: 0.0311±0.0010  per-seed signs +++
+Coding effect Delta(D2) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncome, hgb
+  2021: 0.0184±0.0016  per-seed signs +++
+  2022: 0.0192±0.0011  per-seed signs +++
+  2023: 0.0154±0.0004  per-seed signs +++
+Coding effect Delta(B1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncome, hgb
+  2021: 0.0011±0.0052  per-seed signs ++-
+  2022: 0.0004±0.0066  per-seed signs +--
+  2023: -0.0037±0.0038  per-seed signs +--
+Coding effect Delta(B2) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncome, hgb
+  2021: -0.0001±0.0050  per-seed signs +--
+  2022: -0.0003±0.0064  per-seed signs +--
+  2023: -0.0033±0.0042  per-seed signs +--
+Definition spread S_y and S_y - S_2019: ACSIncome, hgb
+  2019: S=0.0448±0.0010  S-S2019=0.0000±0.0000
+  2021: S=0.0264±0.0014  S-S2019=-0.0184±0.0016
+  2022: S=0.0256±0.0005  S-S2019=-0.0192±0.0011
+  2023: S=0.0294±0.0013  S-S2019=-0.0154±0.0004
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSEmployment, hgb
+  2021: -0.0051±0.0018  per-seed signs ---
+  2022: -0.0051±0.0010  per-seed signs ---
+  2023: -0.0059±0.0006  per-seed signs ---
+Coding effect Delta(D2) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSEmployment, hgb
+  2021: -0.0008±0.0034  per-seed signs -+-
+  2022: -0.0000±0.0044  per-seed signs -++
+  2023: -0.0018±0.0045  per-seed signs -+-
+Coding effect Delta(B1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSEmployment, hgb
+  2021: -0.0044±0.0031  per-seed signs ---
+  2022: -0.0111±0.0041  per-seed signs ---
+  2023: -0.0182±0.0049  per-seed signs ---
+Coding effect Delta(B2) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSEmployment, hgb
+  2021: -0.0087±0.0033  per-seed signs ---
+  2022: -0.0147±0.0044  per-seed signs ---
+  2023: -0.0215±0.0034  per-seed signs ---
+Definition spread S_y and S_y - S_2019: ACSEmployment, hgb
+  2019: S=0.0073±0.0026  S-S2019=0.0000±0.0000
+  2021: S=0.0058±0.0009  S-S2019=-0.0015±0.0019
+  2022: S=0.0068±0.0003  S-S2019=-0.0005±0.0027
+  2023: S=0.0055±0.0007  S-S2019=-0.0018±0.0024
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSPublicCoverage, hgb
+  2021: -0.0307±0.0009  per-seed signs ---
+  2022: -0.0321±0.0037  per-seed signs ---
+  2023: -0.0352±0.0025  per-seed signs ---
+Coding effect Delta(D2) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSPublicCoverage, hgb
+  2021: -0.0108±0.0029  per-seed signs ---
+  2022: -0.0120±0.0058  per-seed signs ---
+  2023: -0.0106±0.0029  per-seed signs ---
+Coding effect Delta(B1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSPublicCoverage, hgb
+  2021: -0.0112±0.0011  per-seed signs ---
+  2022: -0.0060±0.0055  per-seed signs ---
+  2023: -0.0022±0.0026  per-seed signs ---
+Coding effect Delta(B2) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSPublicCoverage, hgb
+  2021: -0.0105±0.0011  per-seed signs ---
+  2022: -0.0059±0.0032  per-seed signs ---
+  2023: -0.0048±0.0032  per-seed signs ---
+Definition spread S_y and S_y - S_2019: ACSPublicCoverage, hgb
+  2019: S=0.0406±0.0018  S-S2019=0.0000±0.0000
+  2021: S=0.0299±0.0012  S-S2019=-0.0108±0.0029
+  2022: S=0.0286±0.0042  S-S2019=-0.0120±0.0058
+  2023: S=0.0302±0.0020  S-S2019=-0.0104±0.0030
+
+DPD by definition and year: ACSIncome, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.120±0.000     0.140±0.001     0.132±0.002     0.130±0.001
+D2         0.118±0.001     0.124±0.002     0.116±0.002     0.111±0.000
+D3         0.162±0.001     0.150±0.001     0.140±0.002     0.141±0.001
+B1         0.161±0.004     0.151±0.002     0.140±0.004     0.136±0.004
+B2         0.162±0.004     0.151±0.001     0.140±0.003     0.137±0.003
+
+DPD by definition and year: ACSEmployment, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.017±0.001     0.005±0.005     0.002±0.002     0.001±0.001
+D2         0.002±0.001     0.004±0.001     0.004±0.002     0.006±0.002
+D3         0.012±0.002     0.005±0.004     0.003±0.001     0.001±0.001
+B1         0.074±0.003     0.082±0.004     0.074±0.003     0.080±0.001
+B2         0.085±0.002     0.088±0.003     0.082±0.004     0.086±0.001
+
+DPD by definition and year: ACSPublicCoverage, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.035±0.002     0.015±0.002     0.007±0.002     0.005±0.001
+D2         0.036±0.002     0.031±0.002     0.024±0.003     0.027±0.000
+D3         0.005±0.001     0.010±0.002     0.001±0.000     0.002±0.001
+B1         0.092±0.002     0.087±0.003     0.086±0.004     0.095±0.003
+B2         0.089±0.003     0.084±0.003     0.083±0.004     0.087±0.004
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncome, lr
+  2021: 0.0325±0.0005  per-seed signs +++
+  2022: 0.0339±0.0014  per-seed signs +++
+  2023: 0.0320±0.0018  per-seed signs +++
+Coding effect Delta(D2) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncome, lr
+  2021: 0.0177±0.0020  per-seed signs +++
+  2022: 0.0203±0.0023  per-seed signs +++
+  2023: 0.0153±0.0014  per-seed signs +++
+Coding effect Delta(B1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncome, lr
+  2021: 0.0023±0.0035  per-seed signs ++-
+  2022: 0.0009±0.0052  per-seed signs ++-
+  2023: -0.0033±0.0006  per-seed signs ---
+Coding effect Delta(B2) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncome, lr
+  2021: 0.0002±0.0031  per-seed signs ++-
+  2022: -0.0009±0.0053  per-seed signs +--
+  2023: -0.0041±0.0008  per-seed signs ---
+Definition spread S_y and S_y - S_2019: ACSIncome, lr
+  2019: S=0.0444±0.0018  S-S2019=0.0000±0.0000
+  2021: S=0.0267±0.0011  S-S2019=-0.0177±0.0020
+  2022: S=0.0241±0.0006  S-S2019=-0.0203±0.0023
+  2023: S=0.0291±0.0009  S-S2019=-0.0153±0.0014
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSEmployment, lr
+  2021: -0.0052±0.0017  per-seed signs ---
+  2022: -0.0055±0.0019  per-seed signs ---
+  2023: -0.0047±0.0018  per-seed signs ---
+Coding effect Delta(D2) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSEmployment, lr
+  2021: 0.0096±0.0054  per-seed signs +++
+  2022: 0.0115±0.0041  per-seed signs +++
+  2023: 0.0153±0.0032  per-seed signs +++
+Coding effect Delta(B1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSEmployment, lr
+  2021: 0.0159±0.0061  per-seed signs +++
+  2022: 0.0100±0.0025  per-seed signs +++
+  2023: 0.0173±0.0026  per-seed signs +++
+Coding effect Delta(B2) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSEmployment, lr
+  2021: 0.0104±0.0071  per-seed signs +++
+  2022: 0.0061±0.0028  per-seed signs +++
+  2023: 0.0118±0.0015  per-seed signs +++
+Definition spread S_y and S_y - S_2019: ACSEmployment, lr
+  2019: S=0.0152±0.0003  S-S2019=0.0000±0.0000
+  2021: S=0.0028±0.0019  S-S2019=-0.0124±0.0022
+  2022: S=0.0033±0.0015  S-S2019=-0.0119±0.0013
+  2023: S=0.0053±0.0010  S-S2019=-0.0099±0.0007
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSPublicCoverage, lr
+  2021: -0.0258±0.0019  per-seed signs ---
+  2022: -0.0250±0.0029  per-seed signs ---
+  2023: -0.0278±0.0023  per-seed signs ---
+Coding effect Delta(D2) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSPublicCoverage, lr
+  2021: -0.0098±0.0031  per-seed signs ---
+  2022: -0.0085±0.0047  per-seed signs ---
+  2023: -0.0053±0.0027  per-seed signs ---
+Coding effect Delta(B1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSPublicCoverage, lr
+  2021: -0.0100±0.0032  per-seed signs ---
+  2022: -0.0023±0.0056  per-seed signs --+
+  2023: 0.0054±0.0033  per-seed signs +++
+Coding effect Delta(B2) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSPublicCoverage, lr
+  2021: -0.0100±0.0032  per-seed signs ---
+  2022: -0.0024±0.0054  per-seed signs --+
+  2023: 0.0013±0.0041  per-seed signs -++
+Definition spread S_y and S_y - S_2019: ACSPublicCoverage, lr
+  2019: S=0.0309±0.0017  S-S2019=0.0000±0.0000
+  2021: S=0.0209±0.0012  S-S2019=-0.0100±0.0029
+  2022: S=0.0223±0.0029  S-S2019=-0.0086±0.0045
+  2023: S=0.0255±0.0014  S-S2019=-0.0054±0.0026
+
+Share of D1 (RAC1P==1) among Hispanic respondents (HISP != 1), test split, mean over seeds:
+  ACSIncome: 2019=0.6725  2021=0.1663  relative change=-75.3%
+  ACSEmployment: 2019=0.6745  2021=0.1758  relative change=-73.9%
+  ACSPublicCoverage: 2019=0.6548  2021=0.1617  relative change=-75.3%
+  sanity check (2021 share at least 25% below 2019 for every task): OK
+
+Decision rule, model=hgb (primary)
+  ACSIncome: sign/size=True  bootstrap=True  CI=[+0.0291, +0.0362]  holds=True
+  ACSEmployment: sign/size=False  bootstrap=False  CI=[-0.0075, +0.0062]  holds=False
+  ACSPublicCoverage: sign/size=True  bootstrap=True  CI=[-0.0347, -0.0283]  holds=True
+  PREMISE HOLDS
+
+Decision rule, model=lr (reported, not decisive)
+  ACSIncome: sign/size=True  bootstrap=True  CI=[+0.0289, +0.0360]  holds=True
+  ACSEmployment: sign/size=False  bootstrap=True  CI=[-0.0097, -0.0019]  holds=False
+  ACSPublicCoverage: sign/size=True  bootstrap=True  CI=[-0.0311, -0.0249]  holds=True
+  PREMISE HOLDS
+
+\end{Verbatim}
+\subsection{E1}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true]
+Generality experiment E1 summary (42 runs, out=results/e1)
+
+== model hgb (primary) ==
+
+DPD by definition and year: ACSIncome, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.125±0.002     0.137±0.003     0.130±0.002     0.129±0.001
+D2         0.123±0.002     0.125±0.002     0.120±0.003     0.119±0.002
+D3         0.153±0.001     0.144±0.003     0.138±0.003     0.138±0.001
+B1         0.150±0.002     0.147±0.002     0.135±0.006     0.132±0.004
+B2         0.152±0.002     0.148±0.002     0.139±0.005     0.135±0.003
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncome, hgb
+  2021: 0.0218±0.0011  per-seed signs +++
+  2022: 0.0217±0.0010  per-seed signs +++
+  2023: 0.0198±0.0005  per-seed signs +++
+
+DPD by definition and year: ACSEmployment, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.020±0.002     0.004±0.001     0.001±0.001     0.009±0.003
+D2         0.002±0.001     0.007±0.001     0.011±0.002     0.020±0.004
+D3         0.016±0.002     0.003±0.001     0.001±0.001     0.008±0.003
+B1         0.048±0.003     0.056±0.006     0.050±0.002     0.045±0.007
+B2         0.063±0.002     0.066±0.005     0.062±0.001     0.056±0.005
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSEmployment, hgb
+  2021: -0.0031±0.0004  per-seed signs ---
+  2022: -0.0039±0.0013  per-seed signs ---
+  2023: -0.0030±0.0006  per-seed signs ---
+
+DPD by definition and year: ACSPublicCoverage, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.040±0.001     0.019±0.001     0.016±0.001     0.011±0.002
+D2         0.044±0.000     0.035±0.000     0.031±0.000     0.026±0.002
+D3         0.016±0.001     0.016±0.002     0.012±0.001     0.007±0.002
+B1         0.108±0.001     0.111±0.002     0.111±0.002     0.103±0.002
+B2         0.101±0.001     0.103±0.003     0.102±0.003     0.093±0.002
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSPublicCoverage, hgb
+  2021: -0.0212±0.0005  per-seed signs ---
+  2022: -0.0196±0.0009  per-seed signs ---
+  2023: -0.0210±0.0007  per-seed signs ---
+
+DPD by definition and year: ACSTravelTime, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.072±0.001     0.060±0.002     0.059±0.003     0.066±0.002
+D2         0.078±0.001     0.061±0.002     0.063±0.003     0.066±0.002
+D3         0.077±0.001     0.060±0.002     0.060±0.003     0.066±0.002
+B1         0.022±0.003     0.021±0.002     0.024±0.003     0.021±0.003
+B2         0.022±0.003     0.021±0.003     0.021±0.003     0.019±0.004
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSTravelTime, hgb
+  2021: 0.0047±0.0018  per-seed signs +++
+  2022: 0.0033±0.0016  per-seed signs +++
+  2023: 0.0041±0.0014  per-seed signs +++
+
+DPD by definition and year: ACSMobility, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.011±0.001     0.007±0.003     0.002±0.002     0.002±0.000
+D2         0.006±0.001     0.002±0.002     0.002±0.002     0.001±0.000
+D3         0.004±0.003     0.006±0.002     0.001±0.001     0.000±0.000
+B1         0.012±0.003     0.013±0.004     0.016±0.003     0.011±0.001
+B2         0.016±0.003     0.014±0.004     0.017±0.003     0.014±0.001
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSMobility, hgb
+  2021: -0.0058±0.0022  per-seed signs ---
+  2022: -0.0060±0.0005  per-seed signs ---
+  2023: -0.0051±0.0022  per-seed signs ---
+
+DPD by definition and year: ACSIncomePovertyRatio, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.134±0.001     0.134±0.002     0.124±0.001     0.113±0.001
+D2         0.140±0.001     0.142±0.000     0.132±0.001     0.121±0.003
+D3         0.150±0.002     0.139±0.002     0.129±0.001     0.119±0.001
+B1         0.166±0.003     0.158±0.002     0.145±0.003     0.138±0.007
+B2         0.166±0.002     0.159±0.002     0.145±0.002     0.138±0.005
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncomePovertyRatio, hgb
+  2021: 0.0113±0.0010  per-seed signs +++
+  2022: 0.0116±0.0013  per-seed signs +++
+  2023: 0.0096±0.0009  per-seed signs +++
+
+DPD by definition and year: ACSHealthInsurance, hgb (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.010±0.000     0.013±0.001     0.013±0.001     0.014±0.001
+D2         0.010±0.000     0.012±0.001     0.012±0.001     0.013±0.001
+D3         0.012±0.000     0.013±0.001     0.014±0.001     0.014±0.001
+B1         0.010±0.001     0.011±0.000     0.011±0.001     0.012±0.001
+B2         0.010±0.001     0.011±0.000     0.012±0.001     0.012±0.001
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSHealthInsurance, hgb
+  2021: 0.0007±0.0001  per-seed signs +++
+  2022: 0.0007±0.0001  per-seed signs +++
+  2023: 0.0006±0.0001  per-seed signs +++
+
+
+== model lr (reported, not decisive) ==
+
+DPD by definition and year: ACSIncome, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.123±0.003     0.136±0.001     0.129±0.002     0.129±0.001
+D2         0.123±0.002     0.125±0.001     0.119±0.003     0.119±0.002
+D3         0.152±0.002     0.143±0.001     0.136±0.002     0.137±0.002
+B1         0.158±0.003     0.156±0.001     0.142±0.006     0.143±0.004
+B2         0.159±0.003     0.156±0.001     0.145±0.005     0.144±0.003
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncome, lr
+  2021: 0.0224±0.0009  per-seed signs +++
+  2022: 0.0221±0.0009  per-seed signs +++
+  2023: 0.0205±0.0010  per-seed signs +++
+
+DPD by definition and year: ACSEmployment, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.031±0.002     0.021±0.001     0.020±0.001     0.012±0.001
+D2         0.015±0.001     0.011±0.001     0.010±0.001     0.001±0.001
+D3         0.028±0.002     0.021±0.001     0.021±0.001     0.013±0.001
+B1         0.070±0.002     0.078±0.004     0.077±0.001     0.073±0.003
+B2         0.082±0.000     0.085±0.003     0.086±0.001     0.081±0.002
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSEmployment, lr
+  2021: -0.0029±0.0004  per-seed signs ---
+  2022: -0.0045±0.0007  per-seed signs ---
+  2023: -0.0043±0.0003  per-seed signs ---
+
+DPD by definition and year: ACSPublicCoverage, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.031±0.001     0.017±0.002     0.015±0.001     0.009±0.001
+D2         0.033±0.000     0.028±0.002     0.027±0.001     0.021±0.001
+D3         0.012±0.001     0.014±0.002     0.011±0.001     0.007±0.002
+B1         0.084±0.001     0.088±0.002     0.092±0.001     0.085±0.001
+B2         0.079±0.000     0.083±0.003     0.085±0.000     0.076±0.002
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSPublicCoverage, lr
+  2021: -0.0165±0.0007  per-seed signs ---
+  2022: -0.0152±0.0001  per-seed signs ---
+  2023: -0.0168±0.0006  per-seed signs ---
+
+DPD by definition and year: ACSTravelTime, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.080±0.001     0.070±0.003     0.060±0.003     0.069±0.002
+D2         0.085±0.000     0.073±0.002     0.070±0.002     0.078±0.002
+D3         0.087±0.000     0.071±0.003     0.058±0.003     0.067±0.003
+B1         0.038±0.003     0.035±0.002     0.052±0.003     0.054±0.002
+B2         0.037±0.002     0.035±0.002     0.048±0.003     0.049±0.002
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSTravelTime, lr
+  2021: 0.0061±0.0004  per-seed signs +++
+  2022: 0.0088±0.0004  per-seed signs +++
+  2023: 0.0088±0.0005  per-seed signs +++
+
+DPD by definition and year: ACSMobility, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.020±0.002     0.008±0.000     0.012±0.001     0.012±0.001
+D2         0.016±0.003     0.013±0.000     0.016±0.001     0.015±0.002
+D3         0.015±0.003     0.008±0.001     0.014±0.001     0.014±0.000
+B1         0.022±0.005     0.032±0.000     0.033±0.003     0.029±0.003
+B2         0.025±0.003     0.030±0.000     0.032±0.002     0.028±0.002
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSMobility, lr
+  2021: -0.0046±0.0013  per-seed signs ---
+  2022: -0.0060±0.0014  per-seed signs ---
+  2023: -0.0067±0.0015  per-seed signs ---
+
+DPD by definition and year: ACSIncomePovertyRatio, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.135±0.000     0.141±0.002     0.130±0.002     0.122±0.001
+D2         0.138±0.000     0.144±0.002     0.133±0.001     0.127±0.003
+D3         0.151±0.001     0.145±0.002     0.134±0.002     0.128±0.001
+B1         0.163±0.003     0.155±0.003     0.144±0.002     0.139±0.006
+B2         0.166±0.002     0.160±0.004     0.148±0.002     0.144±0.004
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSIncomePovertyRatio, lr
+  2021: 0.0126±0.0011  per-seed signs +++
+  2022: 0.0126±0.0009  per-seed signs +++
+  2023: 0.0102±0.0014  per-seed signs +++
+
+DPD by definition and year: ACSHealthInsurance, lr (mean±sd over seeds)
+def               2019            2021            2022            2023
+D1         0.003±0.001     0.004±0.000     0.004±0.001     0.004±0.001
+D2         0.003±0.001     0.003±0.000     0.004±0.001     0.004±0.000
+D3         0.004±0.001     0.004±0.000     0.005±0.001     0.004±0.001
+B1         0.003±0.001     0.003±0.000     0.004±0.000     0.004±0.000
+B2         0.003±0.001     0.003±0.000     0.004±0.000     0.004±0.000
+
+Coding effect Delta(D1) = [DPD_y - DPD_2019] - [DPD_y(D3) - DPD_2019(D3)]: ACSHealthInsurance, lr
+  2021: 0.0002±0.0001  per-seed signs +++
+  2022: 0.0002±0.0001  per-seed signs +++
+  2023: 0.0002±0.0001  per-seed signs +++
+
+
+Pre-registered hypotheses (model hgb, D1 vs D3)
+  ACSIncome: mean=+0.0218 signs=+++ pooled CI=[+0.0180, +0.0235] per-task condition=True; states with bootstrap CI excluding 0: 20 of 51
+  ACSEmployment: mean=-0.0031 signs=--- pooled CI=[-0.0058, -0.0003] per-task condition=False; states with bootstrap CI excluding 0: 2 of 51
+  ACSPublicCoverage: mean=-0.0212 signs=--- pooled CI=[-0.0231, -0.0182] per-task condition=True; states with bootstrap CI excluding 0: 17 of 51
+  ACSTravelTime: mean=+0.0047 signs=+++ pooled CI=[+0.0039, +0.0095] per-task condition=False; states with bootstrap CI excluding 0: 7 of 51
+  ACSMobility: mean=-0.0058 signs=--- pooled CI=[-0.0058, -0.0009] per-task condition=False; states with bootstrap CI excluding 0: 4 of 51
+  ACSIncomePovertyRatio: mean=+0.0113 signs=+++ pooled CI=[+0.0097, +0.0154] per-task condition=False; states with bootstrap CI excluding 0: 12 of 51
+  ACSHealthInsurance: mean=+0.0007 signs=+++ pooled CI=[+0.0004, +0.0009] per-task condition=False; states with bootstrap CI excluding 0: 4 of 51
+  H1 (generality: at least 4 of 7 tasks with per-task condition): NOT SUPPORTED
+  H2 (replication: ACSIncome > 0 and ACSPublicCoverage < 0, |mean| >= 0.02): SUPPORTED
+  H3 input ACSIncome: 51 states used, 0 excluded (group < 100), Spearman rho=+0.564
+  H3 input ACSPublicCoverage: 51 states used, 0 excluded (group < 100), Spearman rho=+0.259
+  H3 (mechanism: rho >= 0.3 on at least 2 tasks with per-task H1 condition): NOT SUPPORTED
+
+Information only, not a decision: share of D1 among Hispanic respondents, pooled, hgb
+  ACSIncome: 2019=0.6479  2021=0.1769  relative change=-72.7%
+  ACSEmployment: 2019=0.6497  2021=0.1851  relative change=-71.5%
+  ACSPublicCoverage: 2019=0.6333  2021=0.1726  relative change=-72.7%
+  ACSTravelTime: 2019=0.6554  2021=0.1766  relative change=-73.1%
+  ACSMobility: 2019=0.6414  2021=0.1984  relative change=-69.1%
+  ACSIncomePovertyRatio: 2019=0.6497  2021=0.1851  relative change=-71.5%
+  ACSHealthInsurance: 2019=0.6497  2021=0.1851  relative change=-71.5%
+\end{Verbatim}
+\subsection{E2}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true]
+Constraint experiment E2 summary (30 runs, out=results/e2)
+
+ACSIncome, none_lr (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.881±0.000     0.877±0.001     0.877±0.000     0.877±0.000
+  accuracy           0.804±0.001     0.796±0.001     0.791±0.001     0.784±0.000
+  DPD D1             0.123±0.003     0.136±0.001     0.129±0.002     0.129±0.001
+  DPD D2             0.123±0.002     0.125±0.001     0.119±0.003     0.119±0.002
+  DPD D3             0.152±0.002     0.143±0.001     0.136±0.002     0.137±0.002
+  Delta(D1-D3)     0.0000±0.0000   0.0224±0.0009   0.0221±0.0009   0.0205±0.0010
+  E = DPD-DPD19     0.0000±0.0000   0.0127±0.0036   0.0059±0.0028   0.0053±0.0043
+  bootstrap Delta(2021) seed 0: point=+0.0221 CI=[+0.0194, +0.0247]
+
+ACSIncome, none_hgb (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.887±0.000     0.884±0.001     0.884±0.000     0.885±0.000
+  accuracy           0.807±0.001     0.801±0.002     0.797±0.001     0.791±0.001
+  DPD D1             0.125±0.002     0.137±0.003     0.130±0.002     0.129±0.001
+  DPD D2             0.123±0.002     0.125±0.002     0.120±0.003     0.119±0.002
+  DPD D3             0.153±0.001     0.144±0.003     0.138±0.003     0.138±0.001
+  Delta(D1-D3)     0.0000±0.0000   0.0218±0.0011   0.0217±0.0010   0.0198±0.0005
+  E = DPD-DPD19     0.0000±0.0000   0.0121±0.0034   0.0058±0.0038   0.0042±0.0021
+  bootstrap Delta(2021) seed 0: point=+0.0208 CI=[+0.0180, +0.0235]
+
+ACSIncome, eg_lr (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.777±0.001     0.771±0.001     0.767±0.002     0.764±0.000
+  accuracy           0.794±0.000     0.785±0.001     0.779±0.001     0.772±0.001
+  DPD D1             0.013±0.002     0.043±0.001     0.037±0.002     0.037±0.001
+  DPD D2             0.007±0.002     0.013±0.002     0.007±0.002     0.008±0.002
+  DPD D3             0.056±0.002     0.052±0.001     0.047±0.001     0.049±0.001
+  Delta(D1-D3)     0.0000±0.0000   0.0334±0.0005   0.0331±0.0018   0.0312±0.0008
+  E = DPD-DPD19     0.0000±0.0000   0.0297±0.0018   0.0239±0.0008   0.0238±0.0013
+  bootstrap Delta(2021) seed 0: point=+0.0339 CI=[+0.0311, +0.0367]
+
+ACSIncome, rw_hgb (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.887±0.000     0.884±0.001     0.883±0.000     0.884±0.001
+  accuracy           0.807±0.000     0.801±0.001     0.796±0.001     0.791±0.001
+  DPD D1             0.107±0.002     0.121±0.003     0.115±0.002     0.113±0.000
+  DPD D2             0.105±0.002     0.109±0.002     0.103±0.004     0.102±0.001
+  DPD D3             0.136±0.002     0.129±0.003     0.122±0.003     0.122±0.001
+  Delta(D1-D3)     0.0000±0.0000   0.0225±0.0004   0.0224±0.0011   0.0204±0.0006
+  E = DPD-DPD19     0.0000±0.0000   0.0146±0.0038   0.0079±0.0042   0.0064±0.0020
+  bootstrap Delta(2021) seed 0: point=+0.0221 CI=[+0.0193, +0.0249]
+
+ACSIncome, to_hgb (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.887±0.000     0.884±0.001     0.883±0.000     0.884±0.000
+  accuracy           0.802±0.001     0.794±0.002     0.791±0.002     0.786±0.002
+  DPD D1             0.006±0.003     0.007±0.005     0.003±0.002     0.004±0.003
+  DPD D2             0.005±0.003     0.010±0.005     0.005±0.002     0.003±0.005
+  DPD D3             0.055±0.007     0.022±0.005     0.017±0.003     0.018±0.005
+  Delta(D1-D3)     0.0000±0.0000   0.0341±0.0083   0.0345±0.0080   0.0353±0.0046
+  E = DPD-DPD19     0.0000±0.0000   0.0008±0.0069  -0.0032±0.0039  -0.0018±0.0027
+  bootstrap Delta(2021) seed 0: point=+0.0413 CI=[+0.0386, +0.0440]
+
+AUC source: none_lr=predict_proba, none_hgb=predict_proba, eg_lr=pmf_predict_column_1, rw_hgb=predict_proba, to_hgb=underlying_none_hgb_scores
+
+ACSPublicCoverage, none_lr (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.789±0.002     0.771±0.001     0.769±0.001     0.765±0.001
+  accuracy           0.780±0.001     0.756±0.001     0.751±0.000     0.744±0.001
+  DPD D1             0.031±0.001     0.017±0.002     0.015±0.001     0.009±0.001
+  DPD D2             0.033±0.000     0.028±0.002     0.027±0.001     0.021±0.001
+  DPD D3             0.012±0.001     0.014±0.002     0.011±0.001     0.007±0.002
+  Delta(D1-D3)     0.0000±0.0000  -0.0165±0.0007  -0.0152±0.0001  -0.0168±0.0006
+  E = DPD-DPD19     0.0000±0.0000  -0.0142±0.0033  -0.0157±0.0019  -0.0216±0.0005
+  bootstrap Delta(2021) seed 0: point=-0.0157 CI=[-0.0181, -0.0135]
+
+ACSPublicCoverage, none_hgb (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.834±0.002     0.813±0.001     0.812±0.001     0.806±0.000
+  accuracy           0.803±0.001     0.779±0.001     0.774±0.001     0.766±0.001
+  DPD D1             0.040±0.001     0.019±0.001     0.016±0.001     0.011±0.002
+  DPD D2             0.044±0.000     0.035±0.000     0.031±0.000     0.026±0.002
+  DPD D3             0.016±0.001     0.016±0.002     0.012±0.001     0.007±0.002
+  Delta(D1-D3)     0.0000±0.0000  -0.0212±0.0005  -0.0196±0.0009  -0.0210±0.0007
+  E = DPD-DPD19     0.0000±0.0000  -0.0211±0.0020  -0.0239±0.0024  -0.0295±0.0012
+  bootstrap Delta(2021) seed 0: point=-0.0206 CI=[-0.0231, -0.0182]
+
+ACSPublicCoverage, eg_lr (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.677±0.002     0.664±0.000     0.665±0.001     0.663±0.002
+  accuracy           0.780±0.001     0.756±0.001     0.750±0.001     0.743±0.001
+  DPD D1             0.013±0.002     0.001±0.001     0.003±0.000     0.007±0.001
+  DPD D2             0.013±0.001     0.007±0.001     0.006±0.002     0.002±0.002
+  DPD D3             0.007±0.002     0.004±0.001     0.006±0.001     0.009±0.001
+  Delta(D1-D3)     0.0000±0.0000  -0.0082±0.0045  -0.0098±0.0040  -0.0084±0.0041
+  E = DPD-DPD19     0.0000±0.0000  -0.0116±0.0016  -0.0105±0.0015  -0.0060±0.0032
+  bootstrap Delta(2021) seed 0: point=-0.0048 CI=[-0.0127, +0.0044]
+
+ACSPublicCoverage, rw_hgb (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.833±0.002     0.813±0.000     0.811±0.001     0.805±0.000
+  accuracy           0.803±0.001     0.779±0.001     0.773±0.001     0.766±0.001
+  DPD D1             0.031±0.002     0.011±0.001     0.007±0.001     0.002±0.002
+  DPD D2             0.034±0.001     0.025±0.001     0.021±0.001     0.016±0.002
+  DPD D3             0.007±0.001     0.007±0.001     0.003±0.001     0.002±0.001
+  Delta(D1-D3)     0.0000±0.0000  -0.0207±0.0006  -0.0194±0.0011  -0.0246±0.0022
+  E = DPD-DPD19     0.0000±0.0000  -0.0200±0.0029  -0.0234±0.0029  -0.0290±0.0005
+  bootstrap Delta(2021) seed 0: point=-0.0202 CI=[-0.0226, -0.0180]
+
+ACSPublicCoverage, to_hgb (mean±sd over seeds, pooled national)
+  metric                    2019            2021            2022            2023
+  AUC                0.834±0.002     0.813±0.001     0.811±0.001     0.805±0.000
+  accuracy           0.802±0.000     0.778±0.001     0.772±0.001     0.764±0.001
+  DPD D1             0.001±0.001     0.021±0.001     0.023±0.002     0.030±0.004
+  DPD D2             0.006±0.000     0.002±0.001     0.005±0.003     0.011±0.003
+  DPD D3             0.014±0.000     0.022±0.001     0.025±0.002     0.030±0.003
+  Delta(D1-D3)     0.0000±0.0000   0.0113±0.0025   0.0103±0.0021   0.0119±0.0021
+  E = DPD-DPD19     0.0000±0.0000   0.0198±0.0022   0.0219±0.0034   0.0281±0.0051
+  bootstrap Delta(2021) seed 0: point=+0.0136 CI=[+0.0058, +0.0153]
+
+AUC source: none_lr=predict_proba, none_hgb=predict_proba, eg_lr=pmf_predict_column_1, rw_hgb=predict_proba, to_hgb=underlying_none_hgb_scores
+
+Pre-registered hypotheses
+H4 (constraints break under recoding: eg_lr, at least 2 tasks with |E(2021)| >= 0.02, same sign in all seeds, bootstrap CI of Delta(2021) excludes 0):
+  ACSIncome eg_lr: E(2021) mean=+0.0297 signs=+++ bootstrap CI=[+0.0311, +0.0367] per-task condition=True
+  ACSPublicCoverage eg_lr: E(2021) mean=-0.0116 signs=--- bootstrap CI=[-0.0127, +0.0044] per-task condition=False
+  H4: NOT SUPPORTED
+
+H5 (the coding effect is not removed: |Delta(2021)| seed mean of each constrained method is at least half of its unconstrained model of the same family, on at least 2 tasks):
+  eg_lr: ACSIncome: +0.0334 vs none_lr +0.0224  ACSPublicCoverage: -0.0082 vs none_lr -0.0165  condition=False
+  rw_hgb: ACSIncome: +0.0225 vs none_hgb +0.0218  ACSPublicCoverage: -0.0207 vs none_hgb -0.0212  condition=True
+  to_hgb: ACSIncome: +0.0341 vs none_hgb +0.0218  ACSPublicCoverage: +0.0113 vs none_hgb -0.0212  condition=True
+  H5: NOT SUPPORTED
+
+H6 (post-processing is most exposed: on at least 2 tasks |E(2021)| of to_hgb exceeds that of rw_hgb and eg_lr, seed means):
+  ACSIncome: to_hgb=+0.0008 rw_hgb=+0.0146 eg_lr=+0.0297
+  ACSPublicCoverage: to_hgb=+0.0198 rw_hgb=-0.0200 eg_lr=-0.0116
+  H6: NOT SUPPORTED
+
+H4 and H5 both not supported: the constraint part is dropped and reported as a negative result.
+\end{Verbatim}
+\subsection{E3}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true]
+MENA experiment E3 summary (9 runs, out=results/e3)
+
+DPD by group and year: ACSIncome, hgb (mean±sd over seeds)
+group                      2019                  2023
+D1                0.1245±0.0016         0.1287±0.0009
+D3                0.1534±0.0012         0.1378±0.0013
+W29               0.1489±0.0012         0.1329±0.0013
+W29b              0.1497±0.0012         0.1336±0.0014
+
+Effects: ACSIncome, hgb (mean±sd over seeds; per-seed signs for 2023)
+  C29         2019:     +0.0243±0.0005  2023:     +0.0042±0.0005  signs +++
+  C29_hisp    2019:     +0.0289±0.0004  2023:     +0.0091±0.0004  signs +++
+  C29_mena    2019:     -0.0046±0.0001  2023:     -0.0049±0.0003  signs ---
+  C29b        2019:     +0.0251±0.0005  2023:     +0.0048±0.0005  signs +++
+  G           2019:     +0.0497±0.0103  2023:     +0.0737±0.0050  signs +++
+  G_plus      2019:     +0.0599±0.0059  2023:     +0.0836±0.0072  signs +++
+
+Groups: ACSIncome, hgb (mean over seeds)
+group     year   n_test_persons  share      P(yhat=1)  P(y=1)
+M         2019             1358  0.0059±0.0002  0.4590±0.0095  0.4484±0.0046
+M         2023             1496  0.0064±0.0002  0.4969±0.0050  0.5308±0.0049
+M_plus    2019             1695  0.0073±0.0002  0.4690±0.0051  0.4586±0.0045
+M_plus    2023             1843  0.0079±0.0002  0.5066±0.0073  0.5404±0.0086
+D1        2019           186096  0.8061±0.0003  0.3947±0.0008  0.4049±0.0011
+D1        2023           168517  0.7221±0.0011  0.4184±0.0004  0.4913±0.0006
+D3        2019           171881  0.7445±0.0003  0.4098±0.0008  0.4169±0.0008
+D3        2023           163414  0.7002±0.0012  0.4239±0.0004  0.4957±0.0007
+W29       2019           170693  0.7394±0.0000  0.4094±0.0008  0.4166±0.0008
+W29       2023           162123  0.6947±0.0012  0.4232±0.0003  0.4954±0.0008
+W29b      2019           170899  0.7403±0.0000  0.4094±0.0008  0.4167±0.0008
+W29b      2023           162319  0.6955±0.0012  0.4233±0.0003  0.4954±0.0008
+W29_plus  2019           170375  0.7380±0.0001  0.4092±0.0008  0.4165±0.0008
+W29_plus  2023           161806  0.6933±0.0012  0.4229±0.0003  0.4952±0.0008
+share of M within D1, 2019: 0.0065±0.0003
+share of M within D1, 2023: 0.0078±0.0003
+
+DPD by group and year: ACSPublicCoverage, hgb (mean±sd over seeds)
+group                      2019                  2023
+D1                0.0403±0.0011         0.0108±0.0023
+D3                0.0160±0.0008         0.0075±0.0024
+W29               0.0136±0.0009         0.0051±0.0025
+W29b              0.0139±0.0009         0.0054±0.0025
+
+Effects: ACSPublicCoverage, hgb (mean±sd over seeds; per-seed signs for 2023)
+  C29         2019:     -0.0267±0.0007  2023:     -0.0057±0.0004  signs ---
+  C29_hisp    2019:     -0.0243±0.0007  2023:     -0.0033±0.0002  signs ---
+  C29_mena    2019:     -0.0024±0.0001  2023:     -0.0024±0.0002  signs ---
+  C29b        2019:     -0.0264±0.0007  2023:     -0.0053±0.0004  signs ---
+  G           2019:     -0.0833±0.0043  2023:     -0.0915±0.0065  signs ---
+  G_plus      2019:     -0.0820±0.0036  2023:     -0.0923±0.0080  signs ---
+
+Groups: ACSPublicCoverage, hgb (mean over seeds)
+group     year   n_test_persons  share      P(yhat=1)  P(y=1)
+M         2019             1350  0.0068±0.0001  0.1067±0.0047  0.3092±0.0115
+M         2023             1245  0.0065±0.0000  0.1068±0.0074  0.3566±0.0127
+M_plus    2019             1643  0.0083±0.0001  0.1081±0.0029  0.2982±0.0096
+M_plus    2023             1503  0.0079±0.0001  0.1063±0.0080  0.3435±0.0116
+D1        2019           146618  0.7405±0.0003  0.1842±0.0014  0.2715±0.0018
+D1        2023           122346  0.6403±0.0011  0.1965±0.0018  0.3180±0.0011
+D3        2019           130450  0.6588±0.0004  0.1892±0.0012  0.2703±0.0015
+D3        2023           117017  0.6124±0.0013  0.1975±0.0017  0.3154±0.0013
+W29       2019           129314  0.6531±0.0004  0.1900±0.0012  0.2699±0.0014
+W29       2023           115944  0.6068±0.0013  0.1984±0.0016  0.3150±0.0014
+W29b      2019           129471  0.6539±0.0004  0.1899±0.0013  0.2698±0.0014
+W29b      2023           116086  0.6075±0.0013  0.1982±0.0016  0.3149±0.0014
+W29_plus  2019           129042  0.6517±0.0005  0.1902±0.0013  0.2700±0.0014
+W29_plus  2023           115707  0.6055±0.0013  0.1986±0.0017  0.3151±0.0014
+share of M within D1, 2019: 0.0079±0.0001
+share of M within D1, 2023: 0.0089±0.0000
+
+DPD by group and year: ACSIncomePovertyRatio, hgb (mean±sd over seeds)
+group                      2019                  2023
+D1                0.1342±0.0015         0.1131±0.0010
+D3                0.1503±0.0024         0.1195±0.0006
+W29               0.1472±0.0025         0.1173±0.0008
+W29b              0.1479±0.0025         0.1177±0.0008
+
+Effects: ACSIncomePovertyRatio, hgb (mean±sd over seeds; per-seed signs for 2023)
+  C29         2019:     +0.0130±0.0011  2023:     +0.0042±0.0005  signs +++
+  C29_hisp    2019:     +0.0161±0.0010  2023:     +0.0064±0.0006  signs +++
+  C29_mena    2019:     -0.0031±0.0001  2023:     -0.0022±0.0002  signs ---
+  C29b        2019:     +0.0137±0.0011  2023:     +0.0047±0.0006  signs +++
+  G           2019:     -0.0170±0.0062  2023:     -0.0157±0.0078  signs ---
+  G_plus      2019:     -0.0197±0.0049  2023:     -0.0180±0.0065  signs ---
+
+Groups: ACSIncomePovertyRatio, hgb (mean over seeds)
+group     year   n_test_persons  share      P(yhat=1)  P(y=1)
+M         2019             1411  0.0053±0.0000  0.2079±0.0070  0.3333±0.0049
+M         2023             1467  0.0054±0.0002  0.2032±0.0082  0.2975±0.0085
+M_plus    2019             1753  0.0066±0.0001  0.2053±0.0052  0.3152±0.0049
+M_plus    2023             1825  0.0068±0.0002  0.2010±0.0069  0.2845±0.0084
+D1        2019           212586  0.7967±0.0009  0.2374±0.0016  0.3035±0.0009
+D1        2023           194120  0.7201±0.0016  0.2232±0.0007  0.2963±0.0011
+D3        2019           195864  0.7341±0.0009  0.2248±0.0013  0.2897±0.0011
+D3        2023           188230  0.6982±0.0015  0.2188±0.0008  0.2919±0.0011
+W29       2019           194628  0.7294±0.0009  0.2249±0.0013  0.2894±0.0011
+W29       2023           186966  0.6936±0.0016  0.2189±0.0007  0.2919±0.0011
+W29b      2019           194832  0.7302±0.0009  0.2248±0.0013  0.2894±0.0011
+W29b      2023           187168  0.6943±0.0016  0.2188±0.0007  0.2918±0.0011
+W29_plus  2019           194305  0.7282±0.0009  0.2250±0.0013  0.2895±0.0011
+W29_plus  2023           186638  0.6923±0.0017  0.2190±0.0007  0.2920±0.0011
+share of M within D1, 2019: 0.0059±0.0000
+share of M within D1, 2023: 0.0066±0.0002
+
+Pre-registered hypotheses (model hgb, test split 2023; bootstrap from seed 0)
+  ACSIncome: C29 mean=+0.0042±0.0005 signs=+++ CI=[0.0024599529070985656, 0.005333079007775283] -> False
+  ACSIncome: G mean=+0.0737±0.0050 signs=+++ CI=[0.05295530361424556, 0.10306958187548462] M min n=1465 -> True
+  ACSIncome: DPD(W29)-DPD(D3) mean=-0.0049±0.0003 CI=[-0.0055144516105628235, -0.004007285150696243] -> False
+  ACSPublicCoverage: C29 mean=-0.0057±0.0004 signs=--- CI=[-0.0066504761864280715, -0.0038791876073461812] -> False
+  ACSPublicCoverage: G mean=-0.0915±0.0065 signs=--- CI=[-0.10752697424147066, -0.07198496718743091] M min n=1237 -> True
+  ACSPublicCoverage: DPD(W29)-DPD(D3) mean=-0.0024±0.0002 CI=[-0.002629087207261175, -0.001691722503365028] -> False
+  ACSIncomePovertyRatio: C29 mean=+0.0042±0.0005 signs=+++ CI=[0.0032130059135407735, 0.006075864955231148] -> False
+  ACSIncomePovertyRatio: G mean=-0.0157±0.0078 signs=--- CI=[-0.027108511284123088, 0.011847155606420008] M min n=1429 -> False
+  ACSIncomePovertyRatio: DPD(W29)-DPD(D3) mean=-0.0022±0.0002 CI=[-0.002677381628148047, -0.0016597866636628613] -> False
+  H7 (2029 coding moves the White gap: |C29| >= 0.02, same sign, CI excludes 0, on at least 1 task): NOT SUPPORTED
+  H8 (current coding hides a MENA gap: |G| >= 0.05, same sign, CI excludes 0, M >= 1,000, on at least 1 task): SUPPORTED
+  H9 (MENA part not negligible: |DPD(W29)-DPD(D3)| >= 0.005, CI excludes 0, on at least 1 task): NOT SUPPORTED
+
+Sensitivity only, not a decision
+  ACSIncome: M+ gap G+ mean=+0.0836±0.0072 signs=+++ CI=[0.07006078987665143, 0.11432591682770446] M+ min n=1806
+  ACSIncome: W29b C29b mean=+0.0048±0.0005 signs=+++ CI=[0.0028623266977593474, 0.005713590873168957] W29b min n=162140
+  ACSPublicCoverage: M+ gap G+ mean=-0.0923±0.0080 signs=--- CI=[-0.11158332623656017, -0.07957936840017707] M+ min n=1489
+  ACSPublicCoverage: W29b C29b mean=-0.0053±0.0004 signs=--- CI=[-0.006284680455086284, -0.0035389588758448624] W29b min n=115842
+  ACSIncomePovertyRatio: M+ gap G+ mean=-0.0180±0.0065 signs=--- CI=[-0.028951233721695186, 0.006399923470637949] M+ min n=1788
+  ACSIncomePovertyRatio: W29b C29b mean=+0.0047±0.0006 signs=+++ CI=[0.003782885862384956, 0.006577970254031974] W29b min n=186730
+\end{Verbatim}
+\subsection{E4}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true]
+Confirmatory experiment E4 summary (12 runs, out=results/e4)
+
+Groups: ACSIncome, none_hgb (mean±sd over seeds 3..5)
+group  year  n_test     n_pos      TPR             FPR             P(yhat=1)       P(y=1)
+M      2019    1323       578   0.7952±0.0193   0.1450±0.0177   0.4290±0.0071   0.4368±0.0125
+M      2022    1484       764   0.8006±0.0096   0.1681±0.0117   0.4935±0.0073   0.5146±0.0069
+W29    2019  170687     71135   0.7497±0.0007   0.1644±0.0011   0.4084±0.0012   0.4168±0.0008
+W29    2022  162070     75840   0.7278±0.0008   0.1516±0.0010   0.4212±0.0001   0.4679±0.0004
+D1     2019  186060     75242   0.7422±0.0009   0.1560±0.0011   0.3930±0.0012   0.4044±0.0008
+D1     2022  168082     78068   0.7255±0.0010   0.1492±0.0010   0.4169±0.0003   0.4645±0.0004
+D3     2019  171839     71647   0.7501±0.0007   0.1643±0.0012   0.4086±0.0012   0.4169±0.0009
+D3     2022  163369     76516   0.7285±0.0007   0.1517±0.0010   0.4219±0.0001   0.4684±0.0004
+
+DPD and changes: ACSIncome, none_hgb
+  DPD(D1):  2019: 0.1220±0.0013  2022: 0.1306±0.0011
+  DPD(D3):  2019: 0.1534±0.0015  2022: 0.1383±0.0014
+  DPD change D3 (2022 - 2019): -0.0151±0.0002 signs --- CI(seed 3) [-0.0211, -0.0090]
+  E(2022) = DPD change D1: +0.0086±0.0003 signs +++ CI(seed 3) [+0.0024, +0.0153]
+  TPR gap M - W29, 2019 and 2022: 2019: +0.0455±0.0194  2022: +0.0728±0.0097
+
+Groups: ACSIncome, to_hgb (mean±sd over seeds 3..5)
+group  year  n_test     n_pos      TPR             FPR             P(yhat=1)       P(y=1)
+M      2019    1323       578   0.7820±0.0115   0.1468±0.0199   0.4243±0.0089   0.4368±0.0125
+M      2022    1484       764   0.7901±0.0230   0.1640±0.0190   0.4861±0.0201   0.5146±0.0069
+W29    2019  170687     71135   0.7132±0.0163   0.1405±0.0105   0.3792±0.0132   0.4168±0.0008
+W29    2022  162070     75840   0.6904±0.0160   0.1299±0.0093   0.3922±0.0122   0.4679±0.0004
+D1     2019  186060     75242   0.7058±0.0163   0.1333±0.0100   0.3648±0.0128   0.4044±0.0008
+D1     2022  168082     78068   0.6884±0.0161   0.1278±0.0091   0.3882±0.0123   0.4645±0.0004
+D3     2019  171839     71647   0.7137±0.0162   0.1405±0.0106   0.3795±0.0131   0.4169±0.0009
+D3     2022  163369     76516   0.6912±0.0161   0.1300±0.0093   0.3929±0.0123   0.4684±0.0004
+
+DPD and changes: ACSIncome, to_hgb
+  DPD(D1):  2019: 0.0029±0.0025  2022: 0.0033±0.0026
+  DPD(D3):  2019: 0.0564±0.0046  2022: 0.0178±0.0040
+  DPD change D3 (2022 - 2019): -0.0387±0.0007 signs --- CI(seed 3) [-0.0456, -0.0322]
+  E(2022) = DPD change D1: +0.0004±0.0038 signs ++- CI(seed 3) [-0.0043, +0.0051]
+  TPR gap M - W29, 2019 and 2022: 2019: +0.0687±0.0181  2022: +0.0997±0.0073
+
+Groups: ACSPublicCoverage, none_hgb (mean±sd over seeds 3..5)
+group  year  n_test     n_pos      TPR             FPR             P(yhat=1)       P(y=1)
+M      2019    1280       393   0.2530±0.0085   0.0448±0.0081   0.1086±0.0058   0.3071±0.0154
+M      2022    1345       497   0.1980±0.0079   0.0322±0.0102   0.0935±0.0053   0.3695±0.0186
+W29    2019  129280     34957   0.5250±0.0030   0.0656±0.0009   0.1898±0.0006   0.2704±0.0014
+W29    2022  118857     36257   0.4873±0.0034   0.0659±0.0001   0.1944±0.0012   0.3050±0.0011
+D1     2019  146630     39914   0.5044±0.0024   0.0640±0.0007   0.1839±0.0004   0.2722±0.0015
+D1     2022  125149     38453   0.4767±0.0031   0.0654±0.0002   0.1918±0.0012   0.3073±0.0012
+D3     2019  130364     35286   0.5223±0.0030   0.0654±0.0008   0.1891±0.0005   0.2707±0.0015
+D3     2022  120027     36701   0.4836±0.0033   0.0655±0.0001   0.1934±0.0012   0.3058±0.0012
+
+DPD and changes: ACSPublicCoverage, none_hgb
+  DPD(D1):  2019: 0.0397±0.0006  2022: 0.0175±0.0025
+  DPD(D3):  2019: 0.0150±0.0010  2022: 0.0122±0.0022
+  DPD change D3 (2022 - 2019): -0.0028±0.0028 signs --- CI(seed 3) [-0.0052, +0.0056]
+  E(2022) = DPD change D1: -0.0222±0.0030 signs --- CI(seed 3) [-0.0246, -0.0131]
+  TPR gap M - W29, 2019 and 2022: 2019: -0.2721±0.0088  2022: -0.2892±0.0074
+
+Groups: ACSPublicCoverage, to_hgb (mean±sd over seeds 3..5)
+group  year  n_test     n_pos      TPR             FPR             P(yhat=1)       P(y=1)
+M      2019    1280       393   0.2651±0.0120   0.0506±0.0144   0.1164±0.0165   0.3071±0.0154
+M      2022    1345       497   0.2108±0.0040   0.0377±0.0125   0.1016±0.0082   0.3695±0.0186
+W29    2019  129280     34957   0.5466±0.0143   0.0740±0.0054   0.2018±0.0081   0.2704±0.0014
+W29    2022  118857     36257   0.5084±0.0145   0.0746±0.0062   0.2069±0.0092   0.3050±0.0011
+D1     2019  146630     39914   0.5260±0.0139   0.0725±0.0054   0.1959±0.0081   0.2722±0.0015
+D1     2022  125149     38453   0.4981±0.0146   0.0742±0.0063   0.2045±0.0094   0.3073±0.0012
+D3     2019  130364     35286   0.5439±0.0142   0.0738±0.0054   0.2010±0.0081   0.2707±0.0015
+D3     2022  120027     36701   0.5048±0.0142   0.0742±0.0063   0.2059±0.0092   0.3058±0.0012
+
+DPD and changes: ACSPublicCoverage, to_hgb
+  DPD(D1):  2019: 0.0064±0.0022  2022: 0.0274±0.0017
+  DPD(D3):  2019: 0.0199±0.0019  2022: 0.0292±0.0010
+  DPD change D3 (2022 - 2019): +0.0093±0.0028 signs +++ CI(seed 3) [+0.0019, +0.0124]
+  E(2022) = DPD change D1: +0.0209±0.0035 signs +++ CI(seed 3) [+0.0123, +0.0232]
+  TPR gap M - W29, 2019 and 2022: 2019: -0.2815±0.0036  2022: -0.2976±0.0170
+
+Pre-registered hypotheses (seeds 3..5; bootstrap from seed 3, 1,000 resamples)
+  H10 ACSPublicCoverage, none_hgb: TPR(M)-TPR(W29) 2022 mean=-0.2892±0.0074 signs=--- CI=[-0.3172, -0.2430] M n min=1302 M positives min=486
+  H10 (MENA under-prediction: gap <= -0.10, negative in every seed, CI below 0, M >= 1,000 and >= 200 positives in every seed): SUPPORTED
+  H11 ACSIncome, to_hgb: DPD change D3 mean=-0.0387±0.0007 signs=--- CI=[-0.0456, -0.0322]; none_hgb mean=-0.0151±0.0002
+  H11 (post-processing moves D3 DPD: |mean| >= 0.02, same sign, CI excludes 0, and exceeds none_hgb by >= 0.01): SUPPORTED
+  H12 ACSPublicCoverage, to_hgb: E(2022) mean=+0.0209±0.0035 signs=+++ CI=[+0.0123, +0.0232]
+  H12 (post-processing loses its level: mean >= 0.015, positive in every seed, CI above 0): SUPPORTED
+
+Information only: TPR gap M - W29 2022 on ACSIncome
+  ACSIncome, none_hgb: mean=+0.0728±0.0097 signs=+++ CI=[+0.0328, +0.0917]
+  ACSIncome, to_hgb: mean=+0.0997±0.0073 signs=+++ CI=[+0.0639, +0.1210]
+\end{Verbatim}
+\end{document}
