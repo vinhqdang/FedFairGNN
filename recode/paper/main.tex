@@ -113,20 +113,29 @@ statistical artefact of a new algorithm that recoded respondents as multiracial 
 match the race they marked~\cite{starr2024multiracial}; related work documents the recategorisation of Hispanic,
 Black Latino and other respondents~\cite{rsf2025multiracial,recategorization2025}. In our sample the share of
 Hispanic respondents coded White alone falls from 0.63--0.66 in 2019 to 0.17--0.20 in 2021, depending on the task.
-The SPD~15 revision~\cite{omb2024spd15} is the next change. Survey evidence shows that many MENA Americans neither
-see themselves nor are seen as White~\cite{maghbouleh2022mena}, which is part of the case for the new category.
+The SPD~15 revision~\cite{omb2024spd15} is the next change. The Census Bureau's 2015 National Content Test found
+that MENA respondents mostly report as White when no MENA category is offered and mostly as MENA when it
+is~\cite{mathews2017nct}, and survey evidence shows that many MENA Americans neither see themselves nor are seen as
+White~\cite{maghbouleh2022mena}. Demographers have long bridged estimates across classification changes, for example
+by assigning multiple-race respondents of Census 2000 to single-race categories~\cite{ingram2003bridged}; fairness
+audits have no such practice.
 
 \paragraph{Protected attributes in fairness.} Racial categories in the fairness literature follow many schemas and
 are treated as given~\cite{abdu2023racial,hanna2020critical}; measurement choices shape what a fairness metric
 means~\cite{jacobs2021measurement,barocas2023fairmlbook}. Work on noisy protected
 groups~\cite{lamy2019noise,wang2020robust,celis2021noisy} and on unobserved protected
-classes~\cite{kallus2022assessing} models random error around a fixed true group. A recoding is different: it is a
+classes~\cite{chen2019fairness,kallus2022assessing}, often imputed with surname and geography
+proxies~\cite{elliott2009using}, models error around a fixed true group; Chen et al.\ show that how the group variable
+is constructed changes the estimated disparity~\cite{chen2019fairness}. Fairness datasets also carry a documentation
+debt about how their sensitive attributes are coded~\cite{fabris2022algorithmic}. A recoding is different: it is a
 systematic, dated change of the definition itself, and both definitions are ``true'' in their period.
 
 \paragraph{Fairness under shift.} Ding et al.~\cite{ding2021retiring} found fairness criteria on ACS data to be
-more stable over time than predictive accuracy for a fixed definition, and methods exist for fairness under distribution
-shift~\cite{jiang2023chasing} and group-specific concept drift~\cite{salazar2024fairfeddrift}. We study a shift of the
-group definition, not of the data distribution.
+more stable over time than predictive accuracy for a fixed definition, and fairness can fail to transfer under covariate shift~\cite{singh2021fairness,rezaei2021robust},
+real-world shift~\cite{schrouff2022diagnosing}, distribution shift more generally~\cite{jiang2023chasing} and
+group-specific concept drift~\cite{salazar2024fairfeddrift}. Closest to us, Giguere et al.\ give fairness guarantees
+when the proportions of fixed groups change after deployment~\cite{giguere2022fairness}. A recoding changes what the
+groups are, not only how large they are, so these methods do not apply directly.
 
 \section{Setup and Design}
 \label{sec:design}
