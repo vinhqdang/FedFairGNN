@@ -1,0 +1,151 @@
+{
+  "config": {
+    "spec_version": 1,
+    "experiment": "e5a",
+    "task": "ACSIncome",
+    "model": "hgb",
+    "seed": 0,
+    "train_year": 2019,
+    "eval_years": [
+      2019,
+      2021
+    ],
+    "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+    ],
+    "sample_cap": 20000,
+    "sample_seed": 0,
+    "train_frac": 0.7,
+    "threshold": 0.5,
+    "features": [
+      "AGEP",
+      "COW",
+      "SCHL",
+      "MAR",
+      "OCCP",
+      "POBP",
+      "RELP",
+      "WKHP",
+      "SEX"
+    ],
+    "categorical": [
+      "COW",
+      "SCHL",
+      "MAR",
+      "OCCP",
+      "POBP",
+      "RELP",
+      "SEX"
+    ],
+    "numeric": [
+      "AGEP",
+      "WKHP"
+    ],
+    "extra_columns": [
+      "PWGTP"
+    ],
+    "weight": "PWGTP * N_f / n",
+    "sensitive": "D1",
+    "comparison": "D3",
+    "bootstrap": {
+      "n": 1000,
+      "seed": 0,
+      "run_seed": 0
+    }
+  },
+  "years": {
+    "2019": {
+      "n_test": 230860,
+      "weight_total": 51845071.772,
+      "pos_rate_pred": 0.3506866795913904,
+      "pos_rate_label": 0.37044775546964404,
+      "share": {
+        "D1": 0.7319487563896973,
+        "D3": 0.6168946851959621
+      },
+      "dpd": {
+        "D1": 0.11833769365516084,
+        "D3": 0.175715644756675
+      }
+    },
+    "2021": {
+      "n_test": 229141,
+      "weight_total": 51327834.177149996,
+      "pos_rate_pred": 0.37937072669761357,
+      "pos_rate_label": 0.4075965413842375,
+      "share": {
+        "D1": 0.6291815764530505,
+        "D3": 0.6011375831582623
+      },
+      "dpd": {
+        "D1": 0.15555012028156912,
+        "D3": 0.16466903025208202
+      }
+    }
+  },
+  "delta": {
+    "2019": 0.0,
+    "2021": 0.04825904113100127
+  },
+  "bootstrap": {
+    "delta2021_D1_minus_D3": {
+      "point": 0.04825904113100127,
+      "ci95": [
+        0.04219651513876211,
+        0.05372964740795382
+      ],
+      "n_boot": 1000,
+      "seed": 0
+    }
+  }
+}
