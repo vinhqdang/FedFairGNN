@@ -21,6 +21,7 @@ from src.experiments import E0, GROUP_COLUMNS, LABEL, SAMPLE_SEED, STATE_CODES, 
 
 STATES = E0.states
 TASKS = E0.tasks
+FILTERED_COUNT = "N_f"
 SAMPLE_CAP = E0.sample_cap
 RACE_ETHNICITY = ("RAC1P", "RACAIAN", "RACASN", "RACBLK", "RACNH", "RACPI", "RACSOR", "RACWHT", "HISP")
 PUMS_DTYPES = {"PINCP": np.float64, "RT": str, "SOCP": str, "SERIALNO": str, "NAICSP": str}
@@ -78,6 +79,8 @@ def task_frame(df, task, exp=E0):
     keep += [c for c in exp.extra_columns if c not in keep]
     out = sub[keep].copy()
     out[LABEL] = problem.target_transform(sub[problem.target]).astype(int).to_numpy()
+    if exp.record_filtered_count:
+        out[FILTERED_COUNT] = len(sub)
     return out.reset_index(drop=True)
 
 
@@ -170,7 +173,7 @@ def prepare(root, exp=E0):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="data")
-    ap.add_argument("--exp", default="e0", choices=("e0", "e1", "e3", "e4"))
+    ap.add_argument("--exp", default="e0", choices=("e0", "e1", "e3", "e4", "e5a"))
     args = ap.parse_args(argv)
     n = prepare(args.root, get_experiment(args.exp))
     print(f"processed files: {n}", flush=True)

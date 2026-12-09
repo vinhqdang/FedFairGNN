@@ -34,3 +34,11 @@ positive test persons in every seed.
 
 Reported, not tested: TPR(M_US) - TPR(W29 and US-born); the same comparisons for ACSIncome; group sizes and observed
 positive rates.
+
+## Clarifications fixed before the E5a grid
+
+- The ACSIncome nativity comparison (reported, not tested) is dropped: the folktables ACSIncome task has no NATIVITY
+  variable, so it is absent from the E4 data. H14 concerns ACSPublicCoverage only and is unaffected.
+- The three E5b ACSPublicCoverage runs were executed during implementation to check that they reproduce E4 exactly
+  (TPR(M) and TPR(W29) identical); their configuration is the specified one, and they are used as the E5b results.
+- n in the weight formula is the number of persons in the processed (task, state, year) file, i.e. min(N_f, 20,000).

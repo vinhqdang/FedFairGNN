@@ -66,6 +66,11 @@ E4_EXTRA_COLUMNS = ("ANC1P", "ANC2P", "POBP")
 E4_SAMPLE_SEED = 1
 E4_CATEGORICAL = {task: E1_CATEGORICAL[task] for task in E4_TASKS}
 
+E5A_YEARS = (2019, 2021)
+E5A_TASKS = ("ACSIncome", "ACSPublicCoverage")
+E5A_EXTRA_COLUMNS = ("PWGTP",)
+E5A_CATEGORICAL = {task: E1_CATEGORICAL[task] for task in E5A_TASKS}
+
 
 @dataclass
 class Experiment:
@@ -81,6 +86,7 @@ class Experiment:
     years: tuple = YEARS
     extra_columns: tuple = ()
     sample_seed: int = 0
+    record_filtered_count: bool = False
 
     def excludes_input(self, column):
         """True for columns that are never model inputs. Group columns are kept only for definitions."""
@@ -111,7 +117,13 @@ E4 = Experiment(
     years=E4_YEARS, extra_columns=E4_EXTRA_COLUMNS, sample_seed=E4_SAMPLE_SEED,
 )
 
-EXPERIMENTS = {"e0": E0, "e1": E1, "e3": E3, "e4": E4}
+E5A = Experiment(
+    name="e5a", states=E1_STATES, tasks=E5A_TASKS, categorical=E5A_CATEGORICAL, sample_cap=20000,
+    processed_dir="processed_e5a", results_dir=ROOT / "results" / "e5a", race_rule="prefix", per_state=False,
+    years=E5A_YEARS, extra_columns=E5A_EXTRA_COLUMNS, record_filtered_count=True,
+)
+
+EXPERIMENTS = {"e0": E0, "e1": E1, "e3": E3, "e4": E4, "e5a": E5A}
 
 
 def get_experiment(name):
