@@ -1,0 +1,238 @@
+{
+  "config": {
+    "spec_version": 1,
+    "experiment": "e5b",
+    "task": "ACSPublicCoverage",
+    "method": "none_hgb",
+    "seed": 5,
+    "train_year": 2019,
+    "eval_years": [
+      2019,
+      2022
+    ],
+    "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+    ],
+    "sample_cap": 20000,
+    "sample_seed": 1,
+    "train_frac": 0.7,
+    "threshold": 0.5,
+    "features": [
+      "AGEP",
+      "SCHL",
+      "MAR",
+      "SEX",
+      "DIS",
+      "ESP",
+      "CIT",
+      "MIG",
+      "MIL",
+      "ANC",
+      "NATIVITY",
+      "DEAR",
+      "DEYE",
+      "DREM",
+      "PINCP",
+      "ESR",
+      "ST",
+      "FER"
+    ],
+    "categorical": [
+      "SCHL",
+      "MAR",
+      "SEX",
+      "DIS",
+      "ESP",
+      "CIT",
+      "MIG",
+      "MIL",
+      "ANC",
+      "NATIVITY",
+      "DEAR",
+      "DEYE",
+      "DREM",
+      "ESR",
+      "ST",
+      "FER"
+    ],
+    "numeric": [
+      "AGEP",
+      "PINCP"
+    ],
+    "sensitive": "D1",
+    "groups": "e3",
+    "method_params": {},
+    "bootstrap": null,
+    "base": "e4 none_hgb configuration (src/e4.py, src/e2.fit_method)",
+    "e5b_groups": [
+      "M",
+      "W29",
+      "M_FB",
+      "FB_W29",
+      "M_US",
+      "W29_US"
+    ],
+    "nativity_column": "NATIVITY",
+    "native_code": 1,
+    "foreign_born_code": 2
+  },
+  "years": {
+    "2019": {
+      "n_test": 198005,
+      "groups": {
+        "M": {
+          "n": 1292,
+          "n_pos": 388,
+          "tpr": 0.25,
+          "fpr": 0.04756637168141593,
+          "pred_pos_rate": 0.10835913312693499,
+          "obs_pos_rate": 0.30030959752321984
+        },
+        "W29": {
+          "n": 129438,
+          "n_pos": 34852,
+          "tpr": 0.5282049810627798,
+          "fpr": 0.06561224705558963,
+          "pred_pos_rate": 0.19016826588791544,
+          "obs_pos_rate": 0.2692563234907832
+        },
+        "M_FB": {
+          "n": 633,
+          "n_pos": 227,
+          "tpr": 0.19383259911894274,
+          "fpr": 0.034482758620689655,
+          "pred_pos_rate": 0.09162717219589257,
+          "obs_pos_rate": 0.358609794628752
+        },
+        "FB_W29": {
+          "n": 3070,
+          "n_pos": 625,
+          "tpr": 0.2848,
+          "fpr": 0.04130879345603272,
+          "pred_pos_rate": 0.09087947882736157,
+          "obs_pos_rate": 0.20358306188925082
+        },
+        "M_US": {
+          "n": 659,
+          "n_pos": 161,
+          "tpr": 0.32919254658385094,
+          "fpr": 0.05823293172690763,
+          "pred_pos_rate": 0.1244309559939302,
+          "obs_pos_rate": 0.24430955993930198
+        },
+        "W29_US": {
+          "n": 126368,
+          "n_pos": 34227,
+          "tpr": 0.5326496625471119,
+          "fpr": 0.06625714936890201,
+          "pred_pos_rate": 0.19258040010129146,
+          "obs_pos_rate": 0.27085179792352493
+        }
+      }
+    },
+    "2022": {
+      "n_test": 195201,
+      "groups": {
+        "M": {
+          "n": 1302,
+          "n_pos": 509,
+          "tpr": 0.19842829076620824,
+          "fpr": 0.03278688524590164,
+          "pred_pos_rate": 0.09754224270353302,
+          "obs_pos_rate": 0.39093701996927804
+        },
+        "W29": {
+          "n": 118780,
+          "n_pos": 36290,
+          "tpr": 0.49093414163681454,
+          "fpr": 0.06594738756212874,
+          "pred_pos_rate": 0.19579053712746253,
+          "obs_pos_rate": 0.3055228152887692
+        },
+        "M_FB": {
+          "n": 640,
+          "n_pos": 299,
+          "tpr": 0.15384615384615385,
+          "fpr": 0.017595307917888565,
+          "pred_pos_rate": 0.08125,
+          "obs_pos_rate": 0.4671875
+        },
+        "FB_W29": {
+          "n": 2866,
+          "n_pos": 672,
+          "tpr": 0.29464285714285715,
+          "fpr": 0.04238833181403829,
+          "pred_pos_rate": 0.10153524075366364,
+          "obs_pos_rate": 0.23447313328681088
+        },
+        "M_US": {
+          "n": 662,
+          "n_pos": 210,
+          "tpr": 0.2619047619047619,
+          "fpr": 0.04424778761061947,
+          "pred_pos_rate": 0.11329305135951662,
+          "obs_pos_rate": 0.31722054380664655
+        },
+        "W29_US": {
+          "n": 115914,
+          "n_pos": 35618,
+          "tpr": 0.4946375428154304,
+          "fpr": 0.06659111288233537,
+          "pred_pos_rate": 0.19812102075676793,
+          "obs_pos_rate": 0.30727953482754455
+        }
+      }
+    }
+  },
+  "bootstrap": null
+}
