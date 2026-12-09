@@ -48,19 +48,18 @@
 \maketitle
 
 \begin{abstract}
-Group-fairness audits take the definition of the protected group from whoever collected the data. In the United
-States that is often a federal statistical agency, and the agencies change their definitions. The 2020 Census and the
-American Community Survey (ACS) changed how race is asked and coded, and a revision of the federal standard due by 2029
-moves Middle Eastern and North African (MENA) respondents out of the White category. We ask what these changes do to
-fairness audits of a fixed model. Using ACS data for all 50 states and DC, seven prediction tasks, and a
-difference-in-differences design that separates the coding change from real change, we find that the 2020 recoding
-alone shifts the measured racial demographic-parity gap by about 0.02 on the two tasks where the gap is sizeable:
-upward for income and downward for public coverage, where half of the measured gap disappears. A post-processing
-method fitted under the old coding loses its fitted level and silently changes which gap it closes. Applying an
-approximation of the 2029 coding to current data barely moves the White gap but exposes a group the current coding
-hides: the model detects public coverage for 20\% of MENA persons who have it, against 49\% for the White comparison
-group. All hypotheses were fixed before running; the two findings drawn from exploratory analysis were confirmed on a
-fresh sample, fresh seeds and a different year.
+Group-fairness audits inherit the definition of the protected group from the data source, and official definitions
+change. The 2020 U.S. Census and the American Community Survey (ACS) changed how race is asked and coded, and a revised
+federal standard due by 2029 moves Middle Eastern and North African (MENA) respondents out of the White category. We
+measure their effect on audits of a fixed model. Using ACS data from all states, seven folktables tasks and a
+difference-in-differences design, we find that the 2020 recoding alone shifts the measured racial
+demographic-parity gap by about 0.02 on two tasks: upward for income and downward for public coverage, where half of
+the measured gap disappears. State-level and pooled audits can disagree in sign. Interventions fitted under
+the old coding did not behave as predicted, but post-processing reports parity for whichever group it reads and
+thereby closes a different gap. Approximating the 2029 coding on current data barely moves the White gap but exposes a
+group the current coding hides: for public coverage the model detects 20\% of MENA persons who have it, against 49\%
+for the White comparison group. Hypotheses were fixed before each experiment; exploratory findings were re-tested on
+another year.
 \end{abstract}
 
 \section{Introduction}
@@ -94,23 +93,26 @@ real change, using a group definition the recoding barely affects (non-Hispanic 
 \item Evidence on 7 folktables tasks for all 50 states and DC: the recoding shifts the measured racial
 demographic-parity difference (DPD) of a fixed model by about 0.02 where the racial gap is sizeable, in opposite
 directions for income and public coverage, with large differences between states (Section~\ref{sec:coding}).
-\item An analysis of three fairness interventions fitted under the old coding: post-processing loses its fitted level
-and changes which gap it closes (Section~\ref{sec:constraints}).
-\item A projection of the 2029 coding onto current data: it hardly moves the White gap but reveals a large,
-currently hidden error gap for MENA persons (Section~\ref{sec:mena}).
+\item An analysis of three fairness interventions fitted under the old coding. Our pre-specified hypotheses about
+them failed; a separately tested finding is that post-processing keeps reporting parity for the group it reads while
+the gap it actually closes changes (Section~\ref{sec:constraints}).
+\item A projection of the 2029 coding onto current data: it hardly moves the White gap but, for public coverage,
+reveals a large and currently hidden error gap for MENA persons (Section~\ref{sec:mena}).
 \end{itemize}
 Every hypothesis in this paper was written down, with its thresholds, before the corresponding experiment was run
-(at most one smoke run checked the pipeline beforehand); we report the ones that failed. Two findings first seen in exploratory analysis are reported as findings only because they were
-confirmed in a separate experiment on fresh data (Table~\ref{tab:hyp}).
+(at most one smoke run checked the pipeline beforehand), and we report the ones that failed (Table~\ref{tab:hyp}).
+Observations that no hypothesis covered are reported as findings only where a later experiment, specified in advance,
+confirmed them.
 
 \section{Background and Related Work}
 
 \paragraph{The 2020 and 2029 coding changes.} The National Academies' review of the 2020 Census concluded that
 changes to question format, data capture and coding contributed to a large increase in the multiracial population and
-a decrease of the White alone population~\cite{nasem2023census}. Comparing ACS 2019 and 2021, Starr and Pao find that
-White-alone Hispanics fell by about two thirds~\cite{starr2024multiracial}; related work documents the
-recategorisation of Hispanic, Black Latino and other respondents~\cite{rsf2025multiracial,recategorization2025}.
-In our sample the share of Hispanic respondents coded White alone falls from about 0.65 (2019) to about 0.18 (2021) on every task.
+a decrease of the White alone population~\cite{nasem2023census}. Starr and Pao argue that the multiracial increase was largely a
+statistical artefact of a new algorithm that recoded respondents as multiracial when the origin they wrote in did not
+match the race they marked~\cite{starr2024multiracial}; related work documents the recategorisation of Hispanic,
+Black Latino and other respondents~\cite{rsf2025multiracial,recategorization2025}. In our sample the share of
+Hispanic respondents coded White alone falls from 0.63--0.66 in 2019 to 0.17--0.20 in 2021, depending on the task.
 The SPD~15 revision~\cite{omb2024spd15} is the next change. Survey evidence shows that many MENA Americans neither
 see themselves nor are seen as White~\cite{maghbouleh2022mena}, which is part of the case for the new category.
 
@@ -122,7 +124,7 @@ classes~\cite{kallus2022assessing} models random error around a fixed true group
 systematic, dated change of the definition itself, and both definitions are ``true'' in their period.
 
 \paragraph{Fairness under shift.} Ding et al.~\cite{ding2021retiring} found fairness criteria on ACS data to be
-fairly stable over years for a fixed definition, and methods exist for fairness under distribution
+more stable over time than predictive accuracy for a fixed definition, and methods exist for fairness under distribution
 shift~\cite{jiang2023chasing} and group-specific concept drift~\cite{salazar2024fairfeddrift}. We study a shift of the
 group definition, not of the data distribution.
 
@@ -133,7 +135,10 @@ group definition, not of the data distribution.
 exists for 2020) and the folktables task definitions~\cite{ding2021retiring} for Income, Employment, Public coverage,
 Travel time, Mobility, Income-poverty ratio and Health insurance, for all 50 states and DC. Per task, state and year
 we draw at most 20,000 persons after the task filter and split them 70/30 into train and test. Every race and
-Hispanic-origin variable is removed from the model inputs; detailed ancestry codes are never inputs. Variables whose
+Hispanic-origin variable is removed from the model inputs, and detailed ancestry codes are never inputs. The other
+folktables inputs are kept, including place of birth (Income), citizenship, nativity and the coarse ancestry recode
+where a task uses them; these can act as proxies for Hispanic or MENA origin, as they would in a deployed model.
+We do not use survey weights, so all gaps describe the pooled sample, not the U.S.\ population. Variables whose
 codes were revised between years (relationship, occupation in 2018, the state field name) were checked and
 harmonised; details and all specifications are in the supplementary material.
 
@@ -160,12 +165,15 @@ therefore define the coding effect as the difference in differences
 \end{equation}
 It treats the change of the non-Hispanic White gap as the counterfactual change of the White-alone gap. This is an
 identifying assumption: real changes specific to Hispanic White respondents between 2019 and 2021 are attributed to
-the coding. Intervals are percentile bootstraps over test persons (1,000 resamples, years resampled independently).
+the coding, and with a single pre-period it cannot be tested. Intervals are percentile bootstraps over test persons
+of one run (seed 0; seed 3 in E4) with the model held fixed (1,000 resamples, years resampled independently, no
+clustering by household or state); point estimates in the text are means over seeds.
 
 \paragraph{Protocol.} The project ran as a sequence of experiments (E0--E4). Before each one we committed a
 specification with its hypotheses and thresholds, and the code was reviewed against it before any run. Table~\ref{tab:hyp}
-lists every hypothesis and its outcome. E4 tests, on a new sample (different sampling seed), new seeds (3--5) and a
-new evaluation year (2022), the two observations from E2 and E3 that were not covered by a hypothesis.
+lists every hypothesis and its outcome. E4 re-tests three observations from E2 and E3 with a different sampling seed (states
+below the size cap are fully included in both samples, so the 2019 training data overlap), new model seeds (3--5) and
+a new evaluation year (2022).
 
 \begin{table*}[t]
 \centering
@@ -186,7 +194,7 @@ E3 & H7 & 2029 coding moves White gap by $\ge0.02$ & no \\
    & H8 & hidden MENA gap $\ge0.05$ on $\ge$1 task & yes (2) \\
    & H9 & MENA part of White change $\ge0.005$ & no \\
 E4 & H10 & MENA TPR gap $\le-0.10$ (Public cov.) & yes \\
-   & H11 & post-proc.\ moves \Dthree{} gap by $\ge0.02$ (Income) & yes \\
+   & H11 & post-proc.\ moves \Dthree{} gap by $\ge0.02$, and by $\ge0.01$ more than the unconstrained model (Income) & yes \\
    & H12 & post-proc.\ loses fitted level by $\ge0.015$ (Public cov.) & yes \\
 \bottomrule
 \end{tabular}
@@ -202,14 +210,17 @@ interval excluding 0 where stated in the specification (exact rules in the suppl
 $+0.033$ (95\% interval $[0.029, 0.036]$) for Income and $-0.031$ ($[-0.035,-0.028]$) for Public coverage; it is
 negligible for Employment, where the racial gap itself is below 0.01. LR gives the same verdict.
 
-\paragraph{National scale (E1).} Figure~\ref{fig:dpd} shows the national gaps. For Income the White-alone gap rises
+\paragraph{All states (E1).} Figure~\ref{fig:dpd} shows the gaps on the pooled sample of all states. For Income the White-alone gap rises
 from 0.125 to 0.137 between 2019 and 2021 while the non-Hispanic White gap falls from 0.153 to 0.144; the coding
 effect is $+0.022$ ($[0.018, 0.024]$), about 17\% of the 2019 gap. For Public coverage the White-alone gap halves,
 from 0.040 to 0.019, while the non-Hispanic White gap stays at 0.016; the coding effect is $-0.021$
 ($[-0.023,-0.018]$). An auditor comparing the standard folktables metric across these years would report that the
 model became much fairer on public coverage, although the model did not change and the reference gap did not move.
-The effect is stable in 2022 and 2023, it is smaller for White alone or in combination (\Dtwo), and it is small for
-the Black-alone definitions (supplement).
+The effect is stable in 2022 and 2023, smaller for White alone or in combination (\Dtwo), and of the same size for LR
+($+0.022$ and $-0.017$). A static check without any trend assumption agrees: on 2019 data, moving from \Done{} to
+\Dthree{} changes the gap by $+0.029$ (Income) and $-0.024$ (Public coverage). This is an upper bound for the 2020
+change, because the recoding moved about 72\% rather than all of the Hispanic White-alone respondents, and the
+difference-in-differences estimates lie below it.
 
 The effect is not general across tasks (H1 not supported; Table~\ref{tab:tasks}). It reaches the 0.02 threshold
 on Income and Public coverage, is $+0.011$ on Income-poverty ratio, and is at most 0.006 in absolute value on the
@@ -221,7 +232,7 @@ predictions from both the group they leave and the group they join.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/dpd_by_year.pdf}
-\caption{National DPD of a fixed HGB model trained on 2019 data, by group definition and test year (mean and standard
+\caption{DPD on the pooled sample of all states for a fixed HGB model trained on 2019 data, by group definition and test year (mean and standard
 deviation over 3 seeds). After the 2020 recoding, the White-alone gap (blue) leaves the non-Hispanic White gap (green),
 upwards for Income and downwards for Public coverage.}
 \label{fig:dpd}
@@ -245,7 +256,7 @@ Employment        & 0.020 & $-0.003$ & $[-0.006,-0.0003]$ & 2 \\
 Health ins.       & 0.010 & $+0.0007$ & $[+0.0004,+0.0009]$ & 4 \\
 \bottomrule
 \end{tabular}
-\caption{National coding effect of the HGB model (E1). $\DPD(\Done)$ on 2019 test data (AUC 0.73--0.91, supplement); $\Delta(2021)$ is
+\caption{Coding effect of the HGB model on the pooled sample of all states (E1). $\DPD(\Done)$ on 2019 test data (AUC 0.73--0.91, supplement); $\Delta(2021)$ is
 the seed mean, the interval comes from the seed-0 bootstrap; States: jurisdictions (of 51) whose own interval
 excludes 0.}
 \label{tab:tasks}
@@ -254,8 +265,10 @@ excludes 0.}
 \paragraph{States.} Per-state intervals of $\Delta(2021)$ exclude 0 in 20 of 51 jurisdictions for Income and 17
 for Public coverage (Figure~\ref{fig:states}). For Income the effect grows with the Hispanic share of the state
 (Spearman 0.56); for Public coverage the association is weaker (0.26), so the pre-registered mechanism test H3 is not
-supported. Figure~\ref{fig:states} also shows that the sign depends on the level of aggregation: for Public coverage
-the coding effect is positive in California, Texas and Florida, but negative when all states are pooled. A pooled
+supported. Figure~\ref{fig:states} also shows that the sign depends on the level of aggregation. For Public coverage the
+large Hispanic states have positive point estimates (California $+0.030$, interval $[0.001, 0.048]$; the intervals
+of Texas and Florida include 0), the average of the per-state effects is $-0.006$, and the pooled effect is $-0.021$:
+about two thirds of the pooled effect arises from comparisons across states. A pooled
 DPD also compares people across states with different coverage rates, and moving Hispanic respondents out of the White
 group changes that cross-state composition. An audit at state level and one at national level can therefore disagree
 on the direction in which the recoding moved the gap.
@@ -264,7 +277,7 @@ on the direction in which the recoding moved the gap.
 \centering
 \includegraphics[width=\textwidth]{figures/states.pdf}
 \caption{Coding effect $\Delta(2021)$ by state (mean over 3 seeds) against the state's Hispanic share. For Public
-coverage the large Hispanic states have positive effects while the pooled national effect is $-0.021$.}
+coverage the large Hispanic states have positive point estimates while the pooled effect is $-0.021$.}
 \label{fig:states}
 \end{figure*}
 
@@ -279,20 +292,23 @@ reweighing~\cite{kamiran2012preprocessing} on HGB (RW); and post-processing with
 thresholds~\cite{hardt2016equality} on HGB scores (TO), where the deployed system reads the group as coded in the
 deployment year.
 
-The pre-specified hypotheses were mostly not supported (Table~\ref{tab:hyp}). EG on Income is the clearest failure of
-a constraint: fitted to $\DPD=0.013$ in 2019, it measures 0.043 in 2021, and its coding effect ($+0.033$,
-$[0.031, 0.037]$) is larger than that of the unconstrained LR ($+0.022$). On Public coverage EG keeps the coding effect
-just below half of the unconstrained one (0.0082 against a threshold of 0.0083), so H5 fails narrowly. RW keeps the
-full coding effect on both tasks.
+\paragraph{Pre-specified hypotheses: a negative result.} None of the three E2 hypotheses was supported, and our
+specification stated that in this case the intervention analysis is reported as a negative result. EG broke clearly on
+Income: fitted to $\DPD=0.013$ in 2019, it measures 0.043 in 2021, with a coding effect of $+0.033$
+($[0.031, 0.037]$), larger than that of the unconstrained LR ($+0.022$). On Public coverage it did not (H4), and it
+kept slightly less than half of the unconstrained coding effect (0.0082 against a threshold of 0.0083; H5). RW keeps
+the full coding effect on both tasks, and post-processing was not the most affected method (H6). We draw no general
+conclusion about whether constraints survive a recoding.
 
-The post-processing results were not covered by a hypothesis in E2, so we tested them in E4 on fresh data, seeds and
-year (2022). Both are confirmed. On Public coverage, TO fitted to $\DPD(\Done)=0.006$ in 2019 reaches 0.027 in 2022
-(H12; change $+0.021$, $[0.012, 0.023]$): its group thresholds were fitted to the old composition of \Done{}. On Income,
-TO keeps $\DPD(\Done)$ near zero in both years (0.003), because it equalises whatever group it reads. But the gap it
-leaves for non-Hispanic White persons falls from 0.056 to 0.018 (H11; change $-0.039$, $[-0.046,-0.032]$, against
-$-0.015$ for the unconstrained model). Under the old coding, equalising White alone versus the rest left a sizeable
-non-Hispanic White gap; under the new coding the same procedure closes most of it. The intervention is unchanged, its
-metric reports perfect parity in both years, and yet it closes a different gap.
+\paragraph{What post-processing reports (E4).} Two observations about TO were not covered by H4--H6 and were re-tested
+in E4 on 2022 data with new seeds. Both held. On Income, TO keeps $\DPD(\Done)$ near zero in both years (0.003),
+because it equalises whatever group it reads. The gap it leaves for non-Hispanic White persons, however, falls from
+0.056 to 0.018 (H11; change $-0.039$, $[-0.046,-0.032]$, against $-0.015$ for the unconstrained model). Under the old
+coding, equalising White alone versus the rest left a sizeable non-Hispanic White gap; under the new coding the same
+procedure closes most of it. The metric reports near parity in both years while the intervention closes a different
+gap. On Public coverage, TO fitted to $\DPD(\Done)=0.006$ in 2019 measures 0.027 in 2022 (H12; $[+0.012, +0.023]$ for
+the change). This is not specific to post-processing: the unconstrained model's gap moves by a similar amount in the
+opposite direction ($-0.022$). It shows that a parity certificate obtained under the old coding does not carry over.
 
 \section{The 2029 Coding and a Hidden Group}
 \label{sec:mena}
@@ -302,7 +318,9 @@ is no longer part of White. We approximate the future White-alone category on cu
 not Hispanic, and no MENA ancestry. MENA ancestry ($M$) is any first or second ancestry among the 21 MENA codes of the
 ACS data dictionary~\cite{census2023pums} (Algerian, Egyptian, Iranian, Iraqi, Israeli, Lebanese, Syrian, Arab,
 Kurdish, Assyrian, Chaldean and others; Armenian and Turkish in a sensitivity set). This assumes that respondents of
-MENA ancestry will not report White alone under the new question; some will, so \Wnine{} is an approximation.
+MENA ancestry will not report White alone under the new question; some will, so \Wnine{} is an approximation. The
+numbers in this section up to H8 come from E3 (2023 test data, seeds 0--2); Table~\ref{tab:mena} and H10 come from
+E4 (2022, seeds 3--5).
 
 \paragraph{The White gap barely moves (H7, H9 not supported).} On 2023 data, replacing \Done{} by \Wnine{} changes
 the White DPD by $+0.004$ (Income), $-0.006$ (Public coverage) and $+0.004$ (Income-poverty ratio). On 2019 data the
@@ -315,10 +333,11 @@ White-versus-rest audit. As their own group they show large gaps. The difference
 between $M$ and \Wnine{} is $+0.074$ for Income ($[0.053, 0.103]$, about 1,500 MENA test persons) and $-0.092$ for
 Public coverage ($[-0.108,-0.072]$, about 1,250), supporting H8. For Public coverage the model predicts coverage for
 10.7\% of MENA persons although 35.7\% have it, against 19.8\% predicted and 31.5\% observed for \Wnine{}. We
-pre-specified the error-rate version of this observation and tested it in E4 on the fresh sample: the true positive
+specified the error-rate version of this observation in advance of E4 and tested it there: the true positive
 rate is 0.20 for MENA persons and 0.49 for \Wnine{}, a gap of $-0.289$ ($[-0.317,-0.243]$; H10). The model misses
-four out of five MENA persons who have public coverage (Table~\ref{tab:mena}). With Armenian and Turkish ancestry included the gaps are the
-same within 0.01.
+four out of five MENA persons who have public coverage (Table~\ref{tab:mena}). With Armenian and Turkish ancestry included, the E3 gaps in positive-prediction rates change by at most 0.01; the
+TPR gap was not recomputed for this set. The direction is task-specific: for Income the MENA group has the higher
+TPR (Table~\ref{tab:mena}), and for Income-poverty ratio the gap is small and not significant.
 
 
 \begin{table}[t]
@@ -336,7 +355,7 @@ Task & Group & $n$ & Pred.\ rate & Obs.\ rate & TPR \\
                                  & \Wnine{}   & 162,070 & 0.421 & 0.468 & 0.728 \\
 \bottomrule
 \end{tabular}
-\caption{Confirmatory run E4 (fresh sample, seeds 3--5, unconstrained HGB, 2022 test data): predicted and observed
+\caption{Run E4 (second sample, seeds 3--5, unconstrained HGB, 2022 test data): predicted and observed
 positive rates and true positive rate for MENA persons and the approximate 2029 White-alone group.}
 \label{tab:mena}
 \end{table}
@@ -349,19 +368,24 @@ affects (here non-Hispanic White alone) next to the standard one, and use the di
 (Eq.~\ref{eq:delta}) to state how much of a trend is due to coding. (ii) State the level of aggregation: state and
 national audits can disagree in sign. (iii) Re-fit post-processing to the deployment-time coding and audit it under
 more than one definition, since it reports parity for whatever group it reads. (iv) Prepare for 2029 now: ancestry and
-birthplace fields already allow an audit of MENA persons, and our model has a large error gap for them that no
-White-versus-rest audit would have shown.
+birthplace fields already allow an audit of MENA persons, and on public coverage our model has a large error gap for
+them that no White-versus-rest audit would have shown.
 
 \paragraph{Limitations.} The coding effect rests on the assumption that the non-Hispanic White gap tracks the
-counterfactual White-alone gap; real 2019--2021 changes specific to Hispanic White respondents are counted as coding.
+counterfactual White-alone gap; real 2019--2021 changes specific to Hispanic White respondents are counted as coding,
+and there is only one pre-period. Real change of this size does occur: relative to the same reference, the Black-alone
+gap moves by up to $+0.02$ on Employment and $+0.015$ on Travel time between 2019 and 2021. The static 2019
+comparison in Section~\ref{sec:coding} supports the size of the effect on the two main tasks without a trend
+assumption. Bootstrap intervals hold the model fixed and ignore clustering, and the per-state intervals are not
+adjusted for multiple comparisons.
 \Wnine{} approximates a category that will be measured by a question not yet fielded. We do not use survey weights,
 so our gaps describe the sample, not the population. We study one country's categories and the folktables tasks;
 the mechanism (an official redefinition moving people across group boundaries) is general, the sizes are not. The
 interventions were applied with default settings; tuned versions could behave differently.
 
 \paragraph{Conclusion.} Official categories change, and fairness audits inherit their definitions. In ACS data the
-2020 recoding moved the measured racial gap of an unchanged model by about 0.02, half of the gap in one task, and
-the 2029 coding will make visible a group for which current models already err badly.
+2020 recoding moved the measured racial gap of an unchanged model by about 0.02 on two tasks, half of the gap in one
+of them, and the 2029 coding will make visible a group for which, on public coverage, our model already errs badly.
 
 \section*{Ethical Statement}
 
