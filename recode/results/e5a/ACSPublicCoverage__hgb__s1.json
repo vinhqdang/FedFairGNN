@@ -1,0 +1,155 @@
+{
+  "config": {
+    "spec_version": 1,
+    "experiment": "e5a",
+    "task": "ACSPublicCoverage",
+    "model": "hgb",
+    "seed": 1,
+    "train_year": 2019,
+    "eval_years": [
+      2019,
+      2021
+    ],
+    "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+    ],
+    "sample_cap": 20000,
+    "sample_seed": 0,
+    "train_frac": 0.7,
+    "threshold": 0.5,
+    "features": [
+      "AGEP",
+      "SCHL",
+      "MAR",
+      "SEX",
+      "DIS",
+      "ESP",
+      "CIT",
+      "MIG",
+      "MIL",
+      "ANC",
+      "NATIVITY",
+      "DEAR",
+      "DEYE",
+      "DREM",
+      "PINCP",
+      "ESR",
+      "ST",
+      "FER"
+    ],
+    "categorical": [
+      "SCHL",
+      "MAR",
+      "SEX",
+      "DIS",
+      "ESP",
+      "CIT",
+      "MIG",
+      "MIL",
+      "ANC",
+      "NATIVITY",
+      "DEAR",
+      "DEYE",
+      "DREM",
+      "ESR",
+      "ST",
+      "FER"
+    ],
+    "numeric": [
+      "AGEP",
+      "PINCP"
+    ],
+    "extra_columns": [
+      "PWGTP"
+    ],
+    "weight": "PWGTP * N_f / n",
+    "sensitive": "D1",
+    "comparison": "D3",
+    "bootstrap": null
+  },
+  "years": {
+    "2019": {
+      "n_test": 198005,
+      "weight_total": 34715883.53895,
+      "pos_rate_pred": 0.18388436382550088,
+      "pos_rate_label": 0.2977048039236678,
+      "share": {
+        "D1": 0.6711766033984896,
+        "D3": 0.5262704884048756
+      },
+      "dpd": {
+        "D1": 0.03277276350259817,
+        "D3": 0.0041654638142692435
+      }
+    },
+    "2021": {
+      "n_test": 196099,
+      "weight_total": 33751611.7096,
+      "pos_rate_pred": 0.18443188690540235,
+      "pos_rate_label": 0.31568281058025577,
+      "share": {
+        "D1": 0.5436614100232983,
+        "D3": 0.5084879163775908
+      },
+      "dpd": {
+        "D1": 0.016648736836825884,
+        "D3": 0.011881816810226875
+      }
+    }
+  },
+  "delta": {
+    "2019": 0.0,
+    "2021": -0.023840379661729916
+  },
+  "bootstrap": null
+}
