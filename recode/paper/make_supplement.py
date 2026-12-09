@@ -7,8 +7,9 @@ HERE = Path(__file__).resolve().parent
 
 SPECS = [("E0 premise", "02_premise_experiment.md"), ("E1 generality", "04_e1_generality.md"),
          ("E2 interventions", "05_e2_constraints.md"), ("E3 2029 coding", "08_e3_mena2029.md"),
-         ("E4 confirmatory", "10_e4_confirmatory.md")]
-SUMMARIES = [("E0", "e0.txt"), ("E1", "e1.txt"), ("E2", "e2.txt"), ("E3", "e3.txt"), ("E4", "e4.txt")]
+         ("E4 confirmatory", "10_e4_confirmatory.md"),
+         ("E5 robustness", "12_e5_robustness.md")]
+SUMMARIES = [("E0", "e0.txt"), ("E1", "e1.txt"), ("E2", "e2.txt"), ("E3", "e3.txt"), ("E4", "e4.txt"), ("E5", "e5.txt")]
 
 HEAD = r"""\documentclass[10pt]{article}
 \usepackage[margin=0.8in]{geometry}
@@ -38,8 +39,8 @@ place of birth POBP stay inputs where folktables uses them.
 as JWTR. Occupation codes (OCCP) use the 2018 revision in all years used. Travel-time PUMA codes change to the 2020
 geography from the 2022 files; only 2021 values enter the travel-time hypotheses.
 \item Sampling: at most 20,000 persons per task, state and year after the task filter (E0: 50,000 on 10 states),
-sample seed 0 (E4: sample seed 1); 70/30 train/test split per state and year with the run seed. Survey weights are not
-used.
+sample seed 0 (E4: sample seed 1); 70/30 train/test split per state and year with the run seed. Survey weights are
+used only in E5a: w = PWGTP x N\_f / n, with N\_f the persons passing the task filter and n the persons sampled.
 \item Models: scikit-learn HistGradientBoostingClassifier with default settings; logistic regression (max\_iter 2000)
 on one-hot categorical and standardised numeric features fitted on 2019 training data. Interventions: Fairlearn 0.15
 ExponentiatedGradient with DemographicParity(difference\_bound=0.01) on the logistic-regression pipeline;

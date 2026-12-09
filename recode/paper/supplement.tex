@@ -24,8 +24,8 @@ place of birth POBP stay inputs where folktables uses them.
 as JWTR. Occupation codes (OCCP) use the 2018 revision in all years used. Travel-time PUMA codes change to the 2020
 geography from the 2022 files; only 2021 values enter the travel-time hypotheses.
 \item Sampling: at most 20,000 persons per task, state and year after the task filter (E0: 50,000 on 10 states),
-sample seed 0 (E4: sample seed 1); 70/30 train/test split per state and year with the run seed. Survey weights are not
-used.
+sample seed 0 (E4: sample seed 1); 70/30 train/test split per state and year with the run seed. Survey weights are
+used only in E5a: w = PWGTP x N\_f / n, with N\_f the persons passing the task filter and n the persons sampled.
 \item Models: scikit-learn HistGradientBoostingClassifier with default settings; logistic regression (max\_iter 2000)
 on one-hot categorical and standardised numeric features fitted on 2019 training data. Interventions: Fairlearn 0.15
 ExponentiatedGradient with DemographicParity(difference\_bound=0.01) on the logistic-regression pipeline;
@@ -306,6 +306,53 @@ measure; group sizes.
 - Bootstrap intervals come from the seed-3 run, with bootstrap random seed 0 as in E0-E3.
 - A smoke run of none_hgb on ACSPublicCoverage (seed 3) was made during implementation to check the pipeline; its
   output is outside results/e4 and is not used.
+\end{Verbatim}
+\subsection{E5 robustness}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true]
+# Step 7 (E5): robustness checks requested by the internal review
+
+Two analyses, specified before any E5 run. Neither changes earlier results; both are reported whichever way they come
+out.
+
+## E5a: survey weights
+
+Question: does the coding effect of E1 hold when the analysis represents the population rather than the capped,
+unweighted sample?
+
+- Data: as E1 (all 50 states and DC, folktables filters, sample seed 0, cap 20,000 per task, state and year), tasks
+  ACSIncome and ACSPublicCoverage, years 2019 and 2021, with the person weight PWGTP kept (never an input). For each
+  (task, state, year) the number of persons passing the task filter, N_f, is recorded, and each sampled person gets the
+  population weight w = PWGTP x N_f / n, where n is the number sampled (n = N_f when the state is below the cap).
+- Model: hgb as E1, trained on the pooled 2019 train split with sample_weight = w. Seeds 0..2.
+- Metric: weighted DPD (weighted positive-prediction rates); Delta(2021) as E0 (D1 vs D3); bootstrap 1,000 resamples
+  of 2019 and 2021 test persons (seed 0 run), weights carried with the resampled persons.
+
+H13 (weighted replication): for both tasks, the weighted Delta(2021) has the same sign as in E1, |seed mean| >= 0.015,
+the same sign in all seeds, and a bootstrap interval excluding 0.
+
+## E5b: is the MENA gap a MENA effect or an immigrant effect?
+
+Question: the E4 TPR gap for MENA persons on ACSPublicCoverage could reflect that most of them are foreign-born.
+
+- Data and models: exactly the E4 runs (sample seed 1, seeds 3..5, none_hgb, 2022 test data); predictions are
+  recomputed by re-running the E4 configuration, not changed.
+- Groups: NATIVITY == 2 marks foreign-born. FB_W29 = W29 and foreign-born (foreign-born non-Hispanic White alone
+  without MENA ancestry). M_FB = M and foreign-born; M_US = M and NATIVITY == 1.
+
+H14 (beyond nativity): TPR(M_FB) - TPR(FB_W29) on ACSPublicCoverage 2022 is <= -0.10 (seed mean), negative in all
+seeds, with a bootstrap interval (seed 3 run, 1,000 resamples) below 0; M_FB and FB_W29 each have at least 150
+positive test persons in every seed.
+
+Reported, not tested: TPR(M_US) - TPR(W29 and US-born); the same comparisons for ACSIncome; group sizes and observed
+positive rates.
+
+## Clarifications fixed before the E5a grid
+
+- The ACSIncome nativity comparison (reported, not tested) is dropped: the folktables ACSIncome task has no NATIVITY
+  variable, so it is absent from the E4 data. H14 concerns ACSPublicCoverage only and is unaffected.
+- The three E5b ACSPublicCoverage runs were executed during implementation to check that they reproduce E4 exactly
+  (TPR(M) and TPR(W29) identical); their configuration is the specified one, and they are used as the E5b results.
+- n in the weight formula is the number of persons in the processed (task, state, year) file, i.e. min(N_f, 20,000).
 \end{Verbatim}
 \section{Full result summaries}
 Outputs of the summary scripts, verbatim.
@@ -1079,5 +1126,53 @@ Pre-registered hypotheses (seeds 3..5; bootstrap from seed 3, 1,000 resamples)
 Information only: TPR gap M - W29 2022 on ACSIncome
   ACSIncome, none_hgb: mean=+0.0728±0.0097 signs=+++ CI=[+0.0328, +0.0917]
   ACSIncome, to_hgb: mean=+0.0997±0.0073 signs=+++ CI=[+0.0639, +0.1210]
+\end{Verbatim}
+\subsection{E5}
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true]
+Robustness experiment E5 summary (E5a runs 6, E5b runs 3)
+
+E5a: survey weights (weights PWGTP * N_f / n; PWGTP is never an input)
+E5a weighted coding effect: ACSIncome, hgb (mean±sd over seeds 0..2)
+  DPD_w(D1) 2019: 0.1192±0.0039   DPD_w(D3) 2019: 0.1761±0.0011
+  DPD_w(D1) 2021: 0.1599±0.0041   DPD_w(D3) 2021: 0.1693±0.0045
+  Delta_w(2021) D1 vs D3: +0.0474±0.0027 signs +++ CI(seed 0) [+0.0422, +0.0537]
+  test persons 2019 / 2021 (mean): 230860 / 229141; weighted persons (mean): 51797510 / 51529811
+  E1 unweighted Delta(2021), hgb: +0.0218±0.0011 signs +++
+
+E5a weighted coding effect: ACSPublicCoverage, hgb (mean±sd over seeds 0..2)
+  DPD_w(D1) 2019: 0.0317±0.0010   DPD_w(D3) 2019: 0.0027±0.0013
+  DPD_w(D1) 2021: 0.0159±0.0034   DPD_w(D3) 2021: 0.0117±0.0040
+  Delta_w(2021) D1 vs D3: -0.0247±0.0015 signs --- CI(seed 0) [-0.0314, -0.0181]
+  test persons 2019 / 2021 (mean): 198005 / 196099; weighted persons (mean): 34708883 / 33795842
+  E1 unweighted Delta(2021), hgb: -0.0212±0.0005 signs ---
+
+E5b: MENA gap by nativity (E4 none_hgb configuration re-run, seeds 3..5)
+E5b groups: ACSPublicCoverage, none_hgb, 2022 test split (mean±sd over seeds 3..5)
+group  n_test     n_pos      P(y=1)          TPR
+M         1345       497   0.3695±0.0186   0.1980±0.0079
+W29     118857     36257   0.3050±0.0011   0.4873±0.0034
+M_FB       648       289   0.4461±0.0182   0.1593±0.0047
+FB_W29    2844       648   0.2277±0.0063   0.3095±0.0171
+M_US       697       208   0.2983±0.0164   0.2518±0.0186
+W29_US  116013     35610   0.3069±0.0012   0.4905±0.0037
+  TPR(M) - TPR(W29) (E4 gap): -0.2892±0.0074 signs ---
+  TPR(M_US) - TPR(W29_US) (reported, not tested): -0.2387±0.0162 signs ---
+  TPR(M_FB) - TPR(FB_W29) (H14 quantity): -0.1502±0.0135 signs ---
+
+E4 reproduction check: E5b re-run vs results/e4 (ACSPublicCoverage, none_hgb, 2022 TPR)
+  seed 3 TPR(M): E5b 0.205761  E4 0.205761  |diff| 0.000e+00
+  seed 3 TPR(W29): E5b 0.486522  E4 0.486522  |diff| 0.000e+00
+  seed 4 TPR(M): E5b 0.189899  E4 0.189899  |diff| 0.000e+00
+  seed 4 TPR(W29): E5b 0.484319  E4 0.484319  |diff| 0.000e+00
+  seed 5 TPR(M): E5b 0.198428  E4 0.198428  |diff| 0.000e+00
+  seed 5 TPR(W29): E5b 0.490934  E4 0.490934  |diff| 0.000e+00
+  largest |difference|: 0.000e+00
+
+Pre-registered hypotheses
+  H13 ACSIncome: weighted Delta(2021) mean=+0.0474±0.0027 signs=+++ CI(seed 0)=[+0.0422, +0.0537]; E1 mean=+0.0218±0.0011 -> holds
+  H13 ACSPublicCoverage: weighted Delta(2021) mean=-0.0247±0.0015 signs=--- CI(seed 0)=[-0.0314, -0.0181]; E1 mean=-0.0212±0.0005 -> holds
+  H13 (weighted replication: same sign as E1, |mean| >= 0.015, same sign in every seed, CI excludes 0, for both tasks): SUPPORTED
+  H14 ACSPublicCoverage, none_hgb: TPR(M_FB)-TPR(FB_W29) 2022 mean=-0.1502±0.0135 signs=--- CI(seed 3)=[-0.2206, -0.1114] M_FB positives min=277 FB_W29 positives min=625
+  H14 (beyond nativity: mean <= -0.10, negative in every seed, CI below 0, at least 150 positives in each group in every seed): SUPPORTED
 \end{Verbatim}
 \end{document}

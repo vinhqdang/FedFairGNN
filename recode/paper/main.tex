@@ -147,7 +147,8 @@ we draw at most 20,000 persons after the task filter and split them 70/30 into t
 Hispanic-origin variable is removed from the model inputs, and detailed ancestry codes are never inputs. The other
 folktables inputs are kept, including place of birth (Income), citizenship, nativity and the coarse ancestry recode
 where a task uses them; these can act as proxies for Hispanic or MENA origin, as they would in a deployed model.
-We do not use survey weights, so all gaps describe the pooled sample, not the U.S.\ population. Variables whose
+Main analyses do not use survey weights, so their gaps describe the pooled sample; a weighted replication of the
+two main tasks is reported in Section~\ref{sec:coding}. Variables whose
 codes were revised between years (relationship, occupation in 2018, the state field name) were checked and
 harmonised; details and all specifications are in the supplementary material.
 
@@ -205,6 +206,8 @@ E3 & H7 & 2029 coding moves White gap by $\ge0.02$ & no \\
 E4 & H10 & MENA TPR gap $\le-0.10$ (Public cov.) & yes \\
    & H11 & post-proc.\ moves \Dthree{} gap by $\ge0.02$, and by $\ge0.01$ more than the unconstrained model (Income) & yes \\
    & H12 & post-proc.\ loses fitted level by $\ge0.015$ (Public cov.) & yes \\
+E5 & H13 & with survey weights, $\Delta(2021)$ keeps its sign and $|\Delta|\ge0.015$ (Income, Public cov.) & yes \\
+   & H14 & MENA TPR gap $\le-0.10$ among foreign-born persons (Public cov.) & yes \\
 \bottomrule
 \end{tabular}
 \caption{All pre-specified hypotheses. Size conditions also required the same sign in all seeds and a bootstrap
@@ -230,6 +233,12 @@ The effect is stable in 2022 and 2023, smaller for White alone or in combination
 \Dthree{} changes the gap by $+0.029$ (Income) and $-0.024$ (Public coverage). This is an upper bound for the 2020
 change, because the recoding moved about 72\% rather than all of the Hispanic White-alone respondents, and the
 difference-in-differences estimates lie below it.
+
+\paragraph{Survey weights (E5).} Our main analyses use a capped, unweighted sample. Re-running the two main tasks with
+population weights (person weight times the inverse sampling fraction of each state, used in training and in the
+metric) gives coding effects of $+0.047$ ($[0.042, 0.054]$) for Income and $-0.025$ ($[-0.031,-0.018]$) for Public
+coverage (H13). For the population, the recoding raises the White-alone income gap from 0.119 to 0.160 and halves the
+public-coverage gap (0.032 to 0.016), so the unweighted estimates are, if anything, conservative.
 
 The effect is not general across tasks (H1 not supported; Table~\ref{tab:tasks}). It reaches the 0.02 threshold
 on Income and Public coverage, is $+0.011$ on Income-poverty ratio, and is at most 0.006 in absolute value on the
@@ -344,7 +353,10 @@ Public coverage ($[-0.108,-0.072]$, about 1,250), supporting H8. For Public cove
 10.7\% of MENA persons although 35.7\% have it, against 19.8\% predicted and 31.5\% observed for \Wnine{}. We
 specified the error-rate version of this observation in advance of E4 and tested it there: the true positive
 rate is 0.20 for MENA persons and 0.49 for \Wnine{}, a gap of $-0.289$ ($[-0.317,-0.243]$; H10). The model misses
-four out of five MENA persons who have public coverage (Table~\ref{tab:mena}). With Armenian and Turkish ancestry included, the E3 gaps in positive-prediction rates change by at most 0.01; the
+four out of five MENA persons who have public coverage (Table~\ref{tab:mena}). Most MENA persons in the sample are foreign-born, so the gap could be an immigrant effect. It is not only that:
+among foreign-born persons the TPR gap between MENA persons and other non-Hispanic White-alone persons is $-0.150$
+($[-0.221,-0.111]$; H14, E5), and among US-born persons it is $-0.239$ (reported, not tested). With Armenian and
+Turkish ancestry included, the E3 gaps in positive-prediction rates change by at most 0.01; the
 TPR gap was not recomputed for this set. The direction is task-specific: for Income the MENA group has the higher
 TPR (Table~\ref{tab:mena}), and for Income-poverty ratio the gap is small and not significant.
 
@@ -387,8 +399,8 @@ gap moves by up to $+0.02$ on Employment and $+0.015$ on Travel time between 201
 comparison in Section~\ref{sec:coding} supports the size of the effect on the two main tasks without a trend
 assumption. Bootstrap intervals hold the model fixed and ignore clustering, and the per-state intervals are not
 adjusted for multiple comparisons.
-\Wnine{} approximates a category that will be measured by a question not yet fielded. We do not use survey weights,
-so our gaps describe the sample, not the population. We study one country's categories and the folktables tasks;
+\Wnine{} approximates a category that will be measured by a question not yet fielded. Survey weights were used only
+in the replication of the two main tasks. We study one country's categories and the folktables tasks;
 the mechanism (an official redefinition moving people across group boundaries) is general, the sizes are not. The
 interventions were applied with default settings; tuned versions could behave differently.
 

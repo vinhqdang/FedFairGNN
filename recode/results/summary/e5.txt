@@ -1,0 +1,45 @@
+Robustness experiment E5 summary (E5a runs 6, E5b runs 3)
+
+E5a: survey weights (weights PWGTP * N_f / n; PWGTP is never an input)
+E5a weighted coding effect: ACSIncome, hgb (mean±sd over seeds 0..2)
+  DPD_w(D1) 2019: 0.1192±0.0039   DPD_w(D3) 2019: 0.1761±0.0011
+  DPD_w(D1) 2021: 0.1599±0.0041   DPD_w(D3) 2021: 0.1693±0.0045
+  Delta_w(2021) D1 vs D3: +0.0474±0.0027 signs +++ CI(seed 0) [+0.0422, +0.0537]
+  test persons 2019 / 2021 (mean): 230860 / 229141; weighted persons (mean): 51797510 / 51529811
+  E1 unweighted Delta(2021), hgb: +0.0218±0.0011 signs +++
+
+E5a weighted coding effect: ACSPublicCoverage, hgb (mean±sd over seeds 0..2)
+  DPD_w(D1) 2019: 0.0317±0.0010   DPD_w(D3) 2019: 0.0027±0.0013
+  DPD_w(D1) 2021: 0.0159±0.0034   DPD_w(D3) 2021: 0.0117±0.0040
+  Delta_w(2021) D1 vs D3: -0.0247±0.0015 signs --- CI(seed 0) [-0.0314, -0.0181]
+  test persons 2019 / 2021 (mean): 198005 / 196099; weighted persons (mean): 34708883 / 33795842
+  E1 unweighted Delta(2021), hgb: -0.0212±0.0005 signs ---
+
+E5b: MENA gap by nativity (E4 none_hgb configuration re-run, seeds 3..5)
+E5b groups: ACSPublicCoverage, none_hgb, 2022 test split (mean±sd over seeds 3..5)
+group  n_test     n_pos      P(y=1)          TPR
+M         1345       497   0.3695±0.0186   0.1980±0.0079
+W29     118857     36257   0.3050±0.0011   0.4873±0.0034
+M_FB       648       289   0.4461±0.0182   0.1593±0.0047
+FB_W29    2844       648   0.2277±0.0063   0.3095±0.0171
+M_US       697       208   0.2983±0.0164   0.2518±0.0186
+W29_US  116013     35610   0.3069±0.0012   0.4905±0.0037
+  TPR(M) - TPR(W29) (E4 gap): -0.2892±0.0074 signs ---
+  TPR(M_US) - TPR(W29_US) (reported, not tested): -0.2387±0.0162 signs ---
+  TPR(M_FB) - TPR(FB_W29) (H14 quantity): -0.1502±0.0135 signs ---
+
+E4 reproduction check: E5b re-run vs results/e4 (ACSPublicCoverage, none_hgb, 2022 TPR)
+  seed 3 TPR(M): E5b 0.205761  E4 0.205761  |diff| 0.000e+00
+  seed 3 TPR(W29): E5b 0.486522  E4 0.486522  |diff| 0.000e+00
+  seed 4 TPR(M): E5b 0.189899  E4 0.189899  |diff| 0.000e+00
+  seed 4 TPR(W29): E5b 0.484319  E4 0.484319  |diff| 0.000e+00
+  seed 5 TPR(M): E5b 0.198428  E4 0.198428  |diff| 0.000e+00
+  seed 5 TPR(W29): E5b 0.490934  E4 0.490934  |diff| 0.000e+00
+  largest |difference|: 0.000e+00
+
+Pre-registered hypotheses
+  H13 ACSIncome: weighted Delta(2021) mean=+0.0474±0.0027 signs=+++ CI(seed 0)=[+0.0422, +0.0537]; E1 mean=+0.0218±0.0011 -> holds
+  H13 ACSPublicCoverage: weighted Delta(2021) mean=-0.0247±0.0015 signs=--- CI(seed 0)=[-0.0314, -0.0181]; E1 mean=-0.0212±0.0005 -> holds
+  H13 (weighted replication: same sign as E1, |mean| >= 0.015, same sign in every seed, CI excludes 0, for both tasks): SUPPORTED
+  H14 ACSPublicCoverage, none_hgb: TPR(M_FB)-TPR(FB_W29) 2022 mean=-0.1502±0.0135 signs=--- CI(seed 3)=[-0.2206, -0.1114] M_FB positives min=277 FB_W29 positives min=625
+  H14 (beyond nativity: mean <= -0.10, negative in every seed, CI below 0, at least 150 positives in each group in every seed): SUPPORTED
